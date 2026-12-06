@@ -6,7 +6,6 @@ Foto dan voice note disimpan ke **Google Drive** lewat **Google Apps Script**.
 Cocok untuk acara, perayaan, pameran, pernikahan, ibadah, dan kumpul keluarga:
 tamu foto sendiri, tinggalkan pesan suara, tulis caption, lalu hasilnya tampil di galeri bersama.
 
-> Live demo / kiosk: buka `fotobooth.html` di browser (HTTPS) atau hosting statis seperti GitHub Pages.
 
 ---
 
