@@ -110,7 +110,9 @@ main{position:relative;flex:1;min-height:0}
 .gact{display:flex;gap:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start}
 .gcard{background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.08);border:1px solid #e9e9ee;transition:opacity .18s ease,transform .18s ease;touch-action:manipulation}
+.gcard{position:relative}
 .gcard.removing{opacity:0;transform:scale(.96)}
+.gwait{position:absolute;top:10px;left:10px;z-index:2;background:rgba(255,225,77,.96);color:#1b1f5e;border-radius:999px;padding:6px 11px;font:800 12px 'Manrope',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none}
 .gimg{aspect-ratio:9/16;background:linear-gradient(100deg,#e4e7ff 30%,#f4f5ff 50%,#e4e7ff 70%);background-size:200% 100%;animation:sh 1.4s linear infinite;cursor:zoom-in;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .gimg img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}
 .gimg.ready{animation:none;background:#e4e7ff}
@@ -160,27 +162,67 @@ main{position:relative;flex:1;min-height:0}
 .dlbtn:disabled{opacity:.55}
 @media (min-width:900px){.lbStage{padding:12px 40px}}
 
-#modList{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;align-items:start}
-.moditem{display:flex;flex-direction:column;background:#fff;border:1.5px solid #e6e6ee;border-radius:18px;overflow:hidden}
+/* ---------- kurasi (admin) ---------- */
+.modHead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.modHead h4{margin:0;font:800 22px/1.2 'Bricolage Grotesque','Manrope',sans-serif}
+.modHead p{margin:5px 0 0;font-size:13px;line-height:1.5;color:#5e6396;max-width:540px}
+.modTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.modCount{background:#fff1a8;color:#6b5400;font:800 13px 'Manrope',sans-serif;padding:9px 13px;border-radius:999px;white-space:nowrap}
+.modCount.zero{background:#d9f7e4;color:#13693a}
+#modList{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;align-items:start}
+@media (min-width:700px){#modList{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}}
+.moditem{display:flex;flex-direction:column;background:#fff;border:1px solid #e1e4fb;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(27,39,181,.06);transition:opacity .22s,transform .22s,box-shadow .15s}
+.moditem:hover{box-shadow:0 10px 26px rgba(27,39,181,.14)}
+.moditem.gone{opacity:0;transform:scale(.95)}
+.moditem.busy{opacity:.6;pointer-events:none}
 .modphoto{position:relative;aspect-ratio:9/16;background:#eef0ff;cursor:zoom-in;overflow:hidden}
 .modphoto img{width:100%;height:100%;object-fit:cover;display:block}
 .modphoto.noimg{display:grid;place-items:center;text-align:center;padding:16px;cursor:default}
-.modphoto.noimg::before{content:"Pratinjau foto belum bisa dimuat. Ketuk Muat ulang beberapa detik lagi.";font:600 13px/1.5 'Manrope',sans-serif;color:#8b90b8}
-.modzoom{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font:700 12px 'Manrope',sans-serif;padding:8px 12px;border-radius:999px;pointer-events:none}
-.modbody{padding:14px;display:flex;flex-direction:column;gap:6px}
-.moditem .mname{font-weight:800;font-size:18px;line-height:1.3}
-.moditem .mcap{font-size:14px;line-height:1.5;color:#2b3068;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap}
-.moditem .mtime{font-size:12px;color:#8b90b8;font-weight:600}
-.moditem .msid{font-size:11px;color:#8b90b8;word-break:break-all}
-.moditem .mvoice{appearance:none;border:1px solid #e6e6e6;background:#f6f6f8;color:var(--ink);border-radius:999px;padding:9px 12px;display:inline-flex;align-items:center;gap:6px;font:700 13px 'Manrope',sans-serif;cursor:pointer;align-self:flex-start}
+.modphoto.noimg::before{content:"Pratinjau foto belum bisa dimuat. Tekan Segarkan beberapa detik lagi.";font:600 12px/1.5 'Manrope',sans-serif;color:#7a80b3}
+.mchip{position:absolute;display:inline-flex;align-items:center;gap:5px;background:rgba(10,12,50,.68);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:700 11px 'Manrope',sans-serif;padding:5px 9px;border-radius:999px;pointer-events:none}
+.mchip svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mchip.t{top:8px;left:8px}
+.mchip.v{left:8px;bottom:8px}
+.mchip.z{right:8px;bottom:8px;width:30px;height:30px;padding:0;justify-content:center}
+.mchip.z svg{width:15px;height:15px}
+.modbody{padding:12px;display:flex;flex-direction:column;gap:6px}
+.moditem .mname{font-weight:800;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.moditem .mcap{font-size:13px;line-height:1.5;color:#2b3068;overflow-wrap:anywhere;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.moditem .msid{font-size:10.5px;color:#9aa0c8;word-break:break-all}
+.moditem .mvoice{appearance:none;border:1px solid #d9dcff;background:#f4f5ff;color:var(--ink);border-radius:12px;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 13px 'Manrope',sans-serif;cursor:pointer;width:100%}
+.moditem .mvoice::before{content:"";width:0;height:0;border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
 .moditem .mvoice.play{background:var(--blue);color:#fff;border-color:var(--blue)}
-.moditem .mactions{display:flex;gap:8px;margin-top:8px}
-.moditem .mactions .btn{flex:1;padding:13px 10px;font-size:15px}
-.moditem .mactions .btn.plain{border-color:#e6a8b8;color:#b02a45}
-.modLB{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
-.modLB.on{display:flex}
-.modLB img{max-width:100%;max-height:88vh;border-radius:12px}
-.modLB button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px}
+.moditem .mvoice.play::before{border:0;width:10px;height:10px;background:currentColor;border-radius:2px}
+.mactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.mbtn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:0 10px;font:800 14px 'Manrope',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,filter .12s}
+.mbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mbtn:active{transform:scale(.97)}
+.mbtn:disabled{opacity:.55;cursor:default}
+.mbtn.ok{background:#16a34a;color:#fff}
+.mbtn.ok:hover{filter:brightness(1.06)}
+.mbtn.rej{background:#fff;color:#b4233f;border:1.5px solid #f1b9c4}
+.moditem.sk .modphoto{background:linear-gradient(100deg,#e4e7ff 30%,#f4f5ff 50%,#e4e7ff 70%);background-size:200% 100%;animation:sh 1.4s linear infinite;cursor:default}
+.moditem.sk .modbody i{display:block;height:14px;border-radius:7px;background:#eceefc}
+.moditem.sk .modbody i+i{width:60%}
+.modState{grid-column:1/-1;text-align:center;padding:44px 20px;background:#fff;border:1.5px dashed #cfd3f7;border-radius:18px;color:#4a4f86;display:flex;flex-direction:column;align-items:center;gap:8px}
+.modState .mi{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#d9f7e4;color:#13693a;margin-bottom:4px}
+.modState.err .mi{background:#ffe0e5;color:#b4233f}
+.modState.warn .mi{background:#fff1a8;color:#6b5400}
+.modState .mi svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.modState h5{margin:0;font:800 18px/1.3 'Bricolage Grotesque','Manrope',sans-serif;color:var(--ink)}
+.modState p{margin:0;font-size:14px;line-height:1.6;max-width:460px}
+.modState .btn{margin-top:8px}
+.modLB{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:rgba(7,9,40,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.modLB.on{display:flex;animation:lbIn .2s ease}
+.mlbTop{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px 6px}
+.mlbWho{min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:2px}
+.mlbWho b{font:800 18px/1.25 'Bricolage Grotesque','Manrope',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlbWho span{font-size:13px;line-height:1.45;color:rgba(255,255,255,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.mlbStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 16px}
+.modLB img{max-width:100%;max-height:100%;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);background:#1b1f5e}
+.mlbBar{flex:none;display:flex;justify-content:center;gap:10px;padding:10px 16px 16px}
+.mlbBar .mbtn{flex:1;max-width:220px;min-height:50px;font-size:15px}
+.modLB .mbtn.rej{background:rgba(255,255,255,.14);color:#ffb7c3;border:0}
 .capIn{width:min(100%,420px);padding:16px 18px;border:0;border-radius:18px;font:600 16px 'Manrope',sans-serif;background:#fff;color:var(--ink);outline:none;resize:none;line-height:1.5;margin-top:6px}
 .capIn:focus{box-shadow:0 0 0 4px var(--lemon)}
 .capCount{font-size:12px;color:rgba(255,255,255,.7);margin-top:6px}
@@ -204,8 +246,8 @@ main{position:relative;flex:1;min-height:0}
 #admin.on{display:flex}
 .ahead{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 18px 10px;background:#fff;border-bottom:1px solid #d9dcff}
 .ahead h3{margin:0;font:800 20px 'Bricolage Grotesque',sans-serif}
-.tabs{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid #d9dcff;overflow-x:auto}
-.tab{appearance:none;border:0;background:#eef0ff;color:var(--ink);padding:10px 16px;border-radius:999px;font:700 14px 'Manrope',sans-serif;cursor:pointer;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid #d9dcff}
+.tab{appearance:none;border:0;background:#eef0ff;color:var(--ink);padding:9px 14px;border-radius:999px;font:700 14px 'Manrope',sans-serif;cursor:pointer;white-space:nowrap}
 .tab.on{background:var(--blue);color:#fff}
 .abody{flex:1;overflow-y:auto;padding:14px 18px 24px}
 .apane{max-width:640px;margin:0 auto}
@@ -411,8 +453,8 @@ function doPost(e) {
       var blob = Utilities.newBlob(Utilities.base64Decode(d.data), String(d.mime || 'application/octet-stream').split(';')[0], name);
       var nf = f.createFile(blob);
       if (d.name || d.caption) nf.setDescription(String(d.name || '').slice(0, 40) + '\n' + String(d.caption || '').slice(0, 120));
-      if (d.kind === 'photo') { var lkU = LockService.getScriptLock(); lkU.waitLock(25000); try { var mm = readJsonFile_(f, 'moderation.json', {}); if (!mm[d.sid]) { mm[d.sid] = 'pending'; writeJsonFile_(f, 'moderation.json', mm); } } finally { lkU.releaseLock(); } }
-      return out_({ ok: true, id: nf.getId() });
+      var stU = ''; if (d.kind === 'photo') { var lkU = LockService.getScriptLock(); lkU.waitLock(25000); try { var mm = readJsonFile_(f, 'moderation.json', {}); if (!mm[d.sid]) { mm[d.sid] = 'pending'; writeJsonFile_(f, 'moderation.json', mm); } stU = mm[d.sid]; } finally { lkU.releaseLock(); } }
+      return out_({ ok: true, id: nf.getId(), status: stU });
     }
     if (d.action === 'delete') {
       if (!/^[a-z0-9]{4,24}$/.test(d.sid)) throw new Error('ID tidak valid');
@@ -662,7 +704,7 @@ async function renderCard(cv,photo,t,name,caption){
 /* ---------- wizard ---------- */
 let cur='s-start';
 const S={photo:null,cardBlob:null,audio:null,sid:null,name:'',caption:'',up:{photo:false,voice:false}};
-function resetSession(){S.name='';S.caption='';S.photo=null;S.cardBlob=null;S.audio=null;S.sid=null;S.up={photo:false,voice:false}}
+function resetSession(){S.name='';S.caption='';S.photo=null;S.cardBlob=null;S.audio=null;S.sid=null;S.status='';S.up={photo:false,voice:false}}
 function go(id){
   if(cur==='s-photo'&&id!=='s-photo')stopCam();
   if(cur==='s-voice'&&id!=='s-voice')abortRec();
@@ -893,7 +935,7 @@ function setUp(state,msg){
   const bar=$('#upBar');$('#upSpin').hidden=state!=='load';$('#upOk').hidden=state!=='ok';bar.hidden=state==='load';bar.innerHTML='';
   const add=(t,cls,fn)=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=t;b.onclick=fn;bar.appendChild(b)};
   if(state==='load'){$('#upTitle').textContent='Mengirim ke Google Drive';$('#upSub').textContent=S.audio?'Foto dan voice note sedang dikirim.':'Foto sedang dikirim.'}
-  if(state==='ok'){$('#upTitle').textContent='Terkirim';$('#upSub').textContent=S.audio?'Foto dan voice note sudah masuk ke galeri.':'Fotomu sudah masuk ke galeri.';add('Lihat galeri','',()=>go('s-gallery'));add('Unduh foto','ghost',downloadCard)}
+  if(state==='ok'){$('#upTitle').textContent=S.status==='pending'?'Terkirim, menunggu kurasi':'Terkirim';$('#upSub').textContent=S.status==='pending'?(S.audio?'Foto dan voice note terkirim. ':'Fotomu terkirim. ')+'Admin akan mengkurasi dulu sebelum tampil di galeri untuk semua orang. Kamu sudah bisa melihatnya sendiri di galeri.':(S.audio?'Foto dan voice note sudah masuk ke galeri.':'Fotomu sudah masuk ke galeri.');add('Lihat galeri','',()=>go('s-gallery'));add('Unduh foto','ghost',downloadCard)}
   if(state==='err'){$('#upTitle').textContent='Pengiriman gagal';$('#upSub').textContent=msg;add('Coba lagi','',runUpload);add('Simpan ke perangkat','ghost',downloadCard);add('Lihat galeri','ghost',()=>go('s-gallery'))}
 }
 function downloadCard(){const a=document.createElement('a');a.href=URL.createObjectURL(S.cardBlob);a.download='fotobooth-'+(S.sid||Date.now())+'.jpg';document.body.appendChild(a);a.click();a.remove()}
@@ -901,7 +943,7 @@ async function runUpload(){
   setUp('load');
   try{
     if(!scriptUrl)throw new Error('Perangkat ini belum terhubung ke Google Drive. Buka aplikasi lewat link kiosk dari admin.');
-    if(!S.up.photo){await post({action:'upload',kind:'photo',sid:S.sid,name:S.name,caption:S.caption||'',mime:'image/jpeg',ext:'jpg',data:await blobToB64(S.cardBlob)});S.up.photo=true}
+    if(!S.up.photo){const up=await post({action:'upload',kind:'photo',sid:S.sid,name:S.name,caption:S.caption||'',mime:'image/jpeg',ext:'jpg',data:await blobToB64(S.cardBlob)});S.up.photo=true;S.status=up.status||''}
     if(S.audio&&!S.up.voice){
       const mt=(S.audio.type||'audio/webm').split(';')[0];const ext=mt.includes('mp4')?'m4a':mt.includes('ogg')?'ogg':mt.includes('wav')?'wav':'webm';
       await post({action:'upload',kind:'voice',sid:S.sid,mime:mt,ext,data:await blobToB64(S.audio)});S.up.voice=true;
@@ -919,20 +961,21 @@ async function loadGallery(first){
   if(!scriptUrl){grid.innerHTML='';st.textContent='Perangkat ini belum terhubung ke Google Drive. Buka aplikasi lewat link kiosk dari admin.';return}
   if(first&&!grid.children.length)st.textContent='Memuat galeri...';
   try{
-    const r=await api('list',{mine:getMine().join(',')});const items=r.items||[];const key=items.map(i=>i.sid+(i.voice?'v':'')+':'+(i.likes||0)+':'+(i.caption||'')).join();
+    const r=await api('list',{mine:getMine().join(',')});const items=r.items||[];const key=items.map(i=>i.sid+(i.voice?'v':'')+':'+(i.likes||0)+':'+(i.caption||'')+':'+(i.status||'')).join();
     st.textContent=items.length?'':'Belum ada foto. Jadilah yang pertama.';
     if(key===lastKey)return;
     const curSids=[...grid.querySelectorAll('.gcard')].map(c=>c.dataset.sid).join();
     const newSids=items.map(i=>i.sid).join();
-    if(curSids===newSids&&grid.children.length){lastKey=key;for(const it of items){const card=grid.querySelector(`[data-sid="${it.sid}"]`);if(!card)continue;const lb=$('.lovebtn',card);if(lb)lb.classList.toggle('liked',isLiked(it.sid));const lc=$('.lovecount b',card);if(lc)lc.textContent=it.likes||0}return}
+    const sameStatus=items.every(it=>{const c=grid.querySelector(`[data-sid="${it.sid}"]`);return c&&c.dataset.status===(it.status||'approved')});
+    if(curSids===newSids&&sameStatus&&grid.children.length){lastKey=key;for(const it of items){const card=grid.querySelector(`[data-sid="${it.sid}"]`);if(!card)continue;const lb=$('.lovebtn',card);if(lb)lb.classList.toggle('liked',isLiked(it.sid));const lc=$('.lovecount b',card);if(lc)lc.textContent=it.likes||0}return}
     lastKey=key;renderGrid(items);
   }catch(e){if(first)st.textContent=netMsg(e)}
 }
 function renderGrid(items){
   const grid=$('#grid');grid.innerHTML='';
   for(const it of items){
-    const a=document.createElement('article');a.className='gcard';a.dataset.sid=it.sid||'';a.dataset.voice=it.voice?'1':'';a.dataset.name=it.name||'';a.dataset.cap=it.caption||'';const cp=esc(it.caption||'');const gcapHtml=cp?`<div class="gcap"><span class="gcaptext">${cp}</span></div>`:'';
-    a.innerHTML=`<div class="gimg" data-id="${it.photo}"></div><div class="ginfo"><div class="grow"><button class="lovebtn${isLiked(it.sid)?' liked':''}" data-like="${esc(it.sid)}" aria-label="Suka">${HEART}<span class="lovecount"><b>${it.likes||0}</b></span></button>`+(it.voice?`<button class="vbtn" data-v="${it.voice}" aria-label="Putar voice note"><span class="pi">${ico('play')}</span></button>`:'')+(isMine(it.sid)?`<button class="dlbtn" data-dl="${it.photo}" data-sid="${esc(it.sid)}" aria-label="Unduh foto">${DL}</button><button class="delbtn" data-del="${esc(it.sid)}" aria-label="Hapus foto">${TRASH}</button>`:'')+`</div>${gcapHtml}</div>`;
+    const a=document.createElement('article');a.className='gcard';a.dataset.sid=it.sid||'';a.dataset.voice=it.voice?'1':'';a.dataset.name=it.name||'';a.dataset.status=it.status||'approved';a.dataset.cap=it.caption||'';const cp=esc(it.caption||'');const gcapHtml=cp?`<div class="gcap"><span class="gcaptext">${cp}</span></div>`:'';
+    a.innerHTML=`<div class="gimg" data-id="${it.photo}"></div>${it.status==='pending'?'<span class="gwait">Menunggu kurasi</span>':''}<div class="ginfo"><div class="grow"><button class="lovebtn${isLiked(it.sid)?' liked':''}" data-like="${esc(it.sid)}" aria-label="Suka">${HEART}<span class="lovecount"><b>${it.likes||0}</b></span></button>`+(it.voice?`<button class="vbtn" data-v="${it.voice}" aria-label="Putar voice note"><span class="pi">${ico('play')}</span></button>`:'')+(isMine(it.sid)?`<button class="dlbtn" data-dl="${it.photo}" data-sid="${esc(it.sid)}" aria-label="Unduh foto">${DL}</button><button class="delbtn" data-del="${esc(it.sid)}" aria-label="Hapus foto">${TRASH}</button>`:'')+`</div>${gcapHtml}</div>`;
     grid.appendChild(a);loadThumb($('.gimg',a),it.photo);
   }
 }
@@ -1062,7 +1105,7 @@ $('#lb').onclick=e=>{
   if(e.target.closest('.lbWho'))return;
   closeLb();
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lb').classList.contains('on'))closeLb()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#lb').classList.contains('on'))closeLb();const m=$('#modLB');if(m&&m.classList.contains('on'))closeModLB()});
 
 $('#gRefresh').onclick=()=>{lastKey='';loadGallery(true)};
 $('#gAgain').onclick=()=>{if(curAudio){curAudio.pause();curAudio=null;curBtn=null}resetSession();$('#nameIn').value='';go('s-start')};
@@ -1181,11 +1224,17 @@ function openAdmin(){
       <label class="chk"><input type="checkbox" data-k="requireName"> Wajib isi nama sebelum mulai</label>
     </div>
 
-    <div class="apane f" data-pane="mod" hidden style="max-width:960px">
-      <p><b>Kurasi foto.</b> Foto baru masuk antrean kurasi — hanya pengunggahnya yang bisa melihatnya. Ketuk foto untuk memperbesar, putar voice note-nya, lalu setujui atau tolak.</p>
-      <div class="row" style="margin-top:0"><button class="btn dark" id="a_modRefresh">Segarkan antrean</button></div>
+    <div class="apane f" data-pane="mod" hidden style="max-width:1040px">
+      <div class="modHead">
+        <div><h4>Kurasi foto</h4><p>Foto baru hanya terlihat oleh pengunggahnya sampai kamu setujui. Ketuk foto untuk memperbesar dan memeriksa caption serta voice note.</p></div>
+        <div class="modTools"><span class="modCount zero" id="modCount">Memuat...</span><button class="btn plain sm" id="a_modRefresh">Segarkan</button><button class="btn dark sm" id="a_modAll" hidden>Setujui semua</button></div>
+      </div>
       <div id="modList"></div>
-      <div class="modLB" id="modLB"><img id="modLBImg" alt=""><button class="btn plain" id="modLBClose">Tutup</button></div>
+      <div class="modLB" id="modLB">
+        <div class="mlbTop"><div class="mlbWho"><b id="mlbName"></b><span id="mlbCap"></span></div><button class="lbX" id="modLBClose" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="mlbStage"><img id="modLBImg" alt=""></div>
+        <div class="mlbBar"><button class="mbtn rej" id="mlbRej">Tolak</button><button class="mbtn ok" id="mlbOk">Setujui</button></div>
+      </div>
     </div>
   </div>
   <div class="afoot"><button class="btn dark" id="a_save">Simpan dan terapkan</button></div>`;
@@ -1224,12 +1273,12 @@ function openAdmin(){
   };
   $('#a_logoDel').onclick=()=>{draft.logoImage='';updateLogoPreview()};
   $('#a_modRefresh').onclick=()=>loadMod();
-  $('#modLBClose').onclick=()=>$('#modLB').classList.remove('on');
+  $('#modLBClose').onclick=closeModLB;$('#modLB').addEventListener('click',e=>{if(e.target===$('#modLB')||e.target.classList.contains('mlbStage'))closeModLB()});$('#a_modAll').onclick=modApproveAll;
   $('#modLB').onclick=e=>{if(e.target.id==='modLB')$('#modLB').classList.remove('on')};
   $('#a_save').onclick=saveAdmin;
   if(scriptUrl)apiAt(scriptUrl,'config').then(r=>{$('#a_folder').value=r.folderId;$('#a_finfo').textContent='Folder aktif: '+r.folderUrl}).catch(()=>{});
   updateLogoPreview();prevSoon();
-  if(scriptUrl&&adminPin)post({action:'pending',pin:adminPin}).then(r=>{const tb=document.querySelector('.tab[data-t="mod"]');if(tb&&Array.isArray(r.items)&&r.items.length)tb.textContent=`Kurasi (${r.items.length})`}).catch(()=>{});
+  if(scriptUrl&&adminPin)post({action:'pending',pin:adminPin}).then(r=>{if(Array.isArray(r.items))setModCount(r.items.length)}).catch(()=>{});
 }
 let prevQ=0;
 function updateLogoPreview(){
@@ -1242,7 +1291,7 @@ function updateLogoPreview(){
 let modAudio=null,modAudioBtn=null;
 async function toggleModVoice(btn,voiceId){
   unlockAudio();
-  if(modAudio){modAudio.pause();modAudio=null;if(modAudioBtn){modAudioBtn.classList.remove('play');modAudioBtn.textContent='Putar voice note'}modAudioBtn=null;if(modAudioBtn===btn)return}
+  if(modAudio){const was=modAudioBtn;modAudio.pause();modAudio=null;if(was){was.classList.remove('play');was.textContent='Putar voice note'}modAudioBtn=null;if(was===btn)return}
   if(!voiceId)return;
   const au=new Audio();au.playsInline=true;au.preload='auto';modAudio=au;modAudioBtn=btn;
   btn.classList.add('play');btn.textContent='Memuat...';
@@ -1254,27 +1303,83 @@ async function toggleModVoice(btn,voiceId){
     await au.play();
   }catch(e){modAudio=null;modAudioBtn=null;btn.classList.remove('play');btn.textContent='Putar voice note';if(e&&e.name==='NotAllowedError')toast('iPhone memblokir suara — ketuk lagi, pastikan tombol silent OFF.');else if(isIOS)toast('Voice note tidak bisa diputar di iPhone — pastikan tombol silent OFF, volume naik, dan tidak tersambung ke Bluetooth.');else toast('Voice note tidak bisa diputar')}
 }
+const MI={
+  ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 5 5 9-11"/></svg>',
+  x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  zoom:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>'
+};
+function setModCount(n){
+  const tab=document.querySelector('.tab[data-t="mod"]');if(tab)tab.textContent=n?`Kurasi (${n})`:'Kurasi';
+  const c=$('#modCount');if(c){c.textContent=n?`${n} menunggu`:'Antrean kosong';c.classList.toggle('zero',!n)}
+  const all=$('#a_modAll');if(all)all.hidden=n<2;
+}
+function modState(kind,title,msg,retry){
+  const box=$('#modList');if(!box)return;
+  box.innerHTML=`<div class="modState ${kind}"><div class="mi">${kind==='ok'?MI.ok:MI.warn}</div><h5>${esc(title)}</h5><p>${msg}</p>${retry?'<button class="btn dark sm" id="modRetry">Coba lagi</button>':''}</div>`;
+  const r=$('#modRetry');if(r)r.onclick=()=>loadMod();
+}
+const modEmpty=()=>{setModCount(0);modState('ok','Antrean kosong','Semua foto sudah dikurasi. Foto baru dari tamu akan muncul di sini.')};
+async function modDecide(card,sid,dec,quiet){
+  if(dec==='rejected'&&!quiet&&!confirm('Tolak foto ini? Foto & voice note-nya akan dihapus permanen.'))return false;
+  const bs=card.querySelectorAll('[data-mod]');bs.forEach(b=>b.disabled=true);card.classList.add('busy');
+  try{
+    await post({action:'moderate',pin:adminPin,sid,decision:dec});
+    if(modAudioBtn&&card.contains(modAudioBtn)){if(modAudio)modAudio.pause();modAudio=null;modAudioBtn=null}
+    card.classList.remove('busy');card.classList.add('gone');await sleep(230);card.remove();
+    const rest=$$('#modList .moditem[data-sid]').length;
+    if(rest)setModCount(rest);else modEmpty();
+    if(!quiet)toast(dec==='approved'?'Foto disetujui — kini tampil di galeri publik.':'Foto ditolak & dihapus.');
+    return true;
+  }catch(e){toast('Gagal: '+netMsg(e));bs.forEach(b=>b.disabled=false);card.classList.remove('busy');return false}
+}
+function closeModLB(){const lb=$('#modLB');if(lb)lb.classList.remove('on')}
+function openModLB(card,it){
+  const lb=$('#modLB');if(!lb)return;
+  $('#mlbName').textContent=it.name||'Tamu';$('#mlbCap').textContent=it.caption||'';$('#mlbCap').hidden=!it.caption;
+  $('#modLBImg').src=thumb(it.photo,1600);
+  $('#mlbOk').onclick=async()=>{if(await modDecide(card,it.sid,'approved'))closeModLB()};
+  $('#mlbRej').onclick=async()=>{if(await modDecide(card,it.sid,'rejected'))closeModLB()};
+  lb.classList.add('on');
+}
+async function modApproveAll(){
+  const cards=$$('#modList .moditem[data-sid]');if(cards.length<2)return;
+  if(!confirm(`Setujui semua ${cards.length} foto? Semuanya langsung tampil di galeri publik.`))return;
+  const btn=$('#a_modAll');btn.disabled=true;let n=0;
+  for(const c of cards){
+    btn.textContent=`Memproses ${n+1}/${cards.length}...`;
+    if(!(await modDecide(c,c.dataset.sid,'approved',true)))break;n++;
+  }
+  btn.disabled=false;btn.textContent='Setujui semua';
+  if(n)toast(`${n} foto disetujui.`);
+}
 async function loadMod(){
-  const box=$('#modList');if(!box)return;box.innerHTML='<p class="sub">Memuat antrean kurasi...</p>';
+  const box=$('#modList');if(!box)return;
+  box.innerHTML=Array.from({length:4},()=>'<div class="moditem sk"><div class="modphoto"></div><div class="modbody"><i></i><i></i></div></div>').join('');
+  const cnt=$('#modCount');if(cnt){cnt.textContent='Memuat...';cnt.classList.add('zero')}
   try{
     const r=await post({action:'pending',pin:adminPin});
-    if(!r||!Array.isArray(r.items)){box.innerHTML='<p class="sub">Script Google Apps yang terpasang masih versi lama (belum ada fitur kurasi). Buka tab Google Drive, salin kode terbaru, tempel di script.google.com, lalu Deploy &gt; Manage deployments &gt; Edit &gt; Version: New version &gt; Deploy.</p>';return}
-    const tab=document.querySelector('.tab[data-t="mod"]');if(tab)tab.textContent=r.items.length?`Kurasi (${r.items.length})`:'Kurasi';
-    if(!r.items.length){box.innerHTML='<p class="sub">Tidak ada foto menunggu kurasi.</p>';return}
-    box.innerHTML='';
+    if(!r||!Array.isArray(r.items)){
+      setModCount(0);if(cnt)cnt.textContent='Perlu pembaruan';
+      modState('warn','Script Google Apps masih versi lama','Fitur kurasi belum ada di script yang terpasang. Buka tab <b>Google Drive</b>, salin kode terbaru, tempel di script.google.com, lalu <b>Deploy &gt; Manage deployments &gt; Edit &gt; Version: New version &gt; Deploy</b>.');
+      return;
+    }
+    if(!r.items.length){modEmpty();return}
+    setModCount(r.items.length);box.innerHTML='';
     for(const it of r.items){
-      const d=document.createElement('article');d.className='moditem';
+      const d=document.createElement('article');d.className='moditem';d.dataset.sid=it.sid;
       const when=it.t?new Date(it.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-      d.innerHTML=`<div class="modphoto" data-zoom="${thumb(it.photo,1600)}"><img src="${thumb(it.photo,1080)}" alt="Foto ${esc(it.name||'Tamu')}" loading="lazy" onerror="this.style.display='none';this.parentNode.classList.add('noimg')"><span class="modzoom">Ketuk untuk memperbesar</span></div><div class="modbody"><div class="mname">${esc(it.name||'Tamu')}</div>${it.caption?`<div class="mcap">${esc(it.caption)}</div>`:''}<div class="mtime">${when}</div><div class="msid">${esc(it.sid)}</div>${it.voice?`<button class="mvoice" data-voice="${it.voice}">Putar voice note</button>`:''}<div class="mactions"><button class="btn dark" data-mod="approved">Setujui</button><button class="btn plain" data-mod="rejected">Tolak</button></div></div>`;
-      const ph=$('.modphoto',d);if(ph)ph.onclick=()=>{const lb=$('#modLB'),im=$('#modLBImg');if(lb&&im){im.src=ph.dataset.zoom;lb.classList.add('on')}};
+      d.innerHTML=`<div class="modphoto"><img src="${thumb(it.photo,1080)}" alt="Foto ${esc(it.name||'Tamu')}" loading="lazy" onerror="this.style.display='none';this.parentNode.classList.add('noimg')">${when?`<span class="mchip t">${esc(when)}</span>`:''}${it.voice?`<span class="mchip v">${MI.mic}Voice note</span>`:''}<span class="mchip z">${MI.zoom}</span></div><div class="modbody"><div class="mname">${esc(it.name||'Tamu')}</div>${it.caption?`<div class="mcap">${esc(it.caption)}</div>`:''}<div class="msid">ID ${esc(it.sid)}</div>${it.voice?`<button class="mvoice" data-voice="${it.voice}">Putar voice note</button>`:''}<div class="mactions"><button class="mbtn rej" data-mod="rejected">${MI.x}Tolak</button><button class="mbtn ok" data-mod="approved">${MI.ok}Setujui</button></div></div>`;
+      $('.modphoto',d).onclick=()=>openModLB(d,it);
       const vb=$('.mvoice',d);if(vb)vb.onclick=()=>toggleModVoice(vb,it.voice);
-      d.querySelectorAll('[data-mod]').forEach(b=>b.onclick=async()=>{
-        const dec=b.dataset.mod;if(dec==='rejected'&&!confirm('Tolak foto ini? Foto & voice note-nya akan dihapus permanen.'))return;
-        b.disabled=true;try{await post({action:'moderate',pin:adminPin,sid:it.sid,decision:dec});d.remove();toast(dec==='approved'?'Foto disetujui — kini tampil di galeri publik.':'Foto ditolak & dihapus.');const rest=box.querySelectorAll('.moditem').length;const tb=document.querySelector('.tab[data-t="mod"]');if(tb)tb.textContent=rest?`Kurasi (${rest})`:'Kurasi';if(!rest)box.innerHTML='<p class="sub">Tidak ada foto menunggu kurasi.</p>';}catch(e){toast('Gagal: '+netMsg(e));b.disabled=false}
-      });
+      d.querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>modDecide(d,it.sid,b.dataset.mod));
       box.appendChild(d);
     }
-  }catch(e){box.innerHTML='<p class="sub">Gagal memuat antrean: '+esc(netMsg(e))+'</p>'}
+  }catch(e){
+    setModCount(0);if(cnt)cnt.textContent='Gagal memuat';
+    modState('err','Antrean tidak bisa dimuat',esc(netMsg(e)),true);
+  }
 }
 function prevSoon(){cancelAnimationFrame(prevQ);prevQ=requestAnimationFrame(()=>{const cv=$('#a_prev');if(cv)renderCard(cv,null,draft.tpl,'Nama Tamu','Caption contoh yang cukup panjang agar terlihat wrap-nya rapi di dalam card');updateLogoPreview()})}
 async function saveAdmin(){
