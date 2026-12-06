@@ -131,10 +131,36 @@ main{position:relative;flex:1;min-height:0}
 .delbtn{appearance:none;border:0;background:none;color:#111;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:6px;min-width:32px;min-height:32px;border-radius:50%}
 .delbtn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .delbtn:disabled{opacity:.55}
+/* lightbox galeri */
+#lb{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;background:rgba(7,9,40,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;cursor:zoom-out;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#lb.on{display:flex;animation:lbIn .2s ease}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+.lbTop{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px 6px;cursor:default}
+.lbWho{min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:2px}
+.lbWho b{font:800 18px/1.25 'Bricolage Grotesque','Manrope',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbWho span{font-size:13px;line-height:1.45;color:rgba(255,255,255,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.lbX{appearance:none;border:0;flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}
+.lbX svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.lbStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 16px}
+#lb img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:18px;background:#1b1f5e;box-shadow:0 24px 60px rgba(0,0,0,.55);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.lbBar{flex:none;display:flex;justify-content:center;align-items:center;gap:10px;padding:10px 16px 16px;cursor:default}
+.lbbtn{appearance:none;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;min-height:46px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;font:700 15px 'Manrope',sans-serif;cursor:pointer;transition:transform .12s}
+.lbbtn:active{transform:scale(.95)}
+.lbbtn:disabled{opacity:.55}
+.lbbtn svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lbbtn.liked{color:#ff8593}
+.lbbtn.liked svg{fill:#ff3040;stroke:#ff3040}
+.dlbtn{appearance:none;border:0;background:none;color:#111;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:6px;min-width:32px;min-height:32px;border-radius:50%}
+.dlbtn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dlbtn:disabled{opacity:.55}
+@media (min-width:900px){.lbStage{padding:12px 40px}}
+
 #modList{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;align-items:start}
 .moditem{display:flex;flex-direction:column;background:#fff;border:1.5px solid #e6e6ee;border-radius:18px;overflow:hidden}
 .modphoto{position:relative;aspect-ratio:9/16;background:#eef0ff;cursor:zoom-in;overflow:hidden}
 .modphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.modphoto.noimg{display:grid;place-items:center;text-align:center;padding:16px;cursor:default}
+.modphoto.noimg::before{content:"Pratinjau foto belum bisa dimuat. Ketuk Muat ulang beberapa detik lagi.";font:600 13px/1.5 'Manrope',sans-serif;color:#8b90b8}
 .modzoom{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font:700 12px 'Manrope',sans-serif;padding:8px 12px;border-radius:999px;pointer-events:none}
 .modbody{padding:14px;display:flex;flex-direction:column;gap:6px}
 .moditem .mname{font-weight:800;font-size:18px;line-height:1.3}
@@ -161,10 +187,6 @@ main{position:relative;flex:1;min-height:0}
 .nameIn.bad{animation:shk .3s}
 @keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @media (max-width:480px){.vbtn{padding:6px}.vbtn .lbl{display:none}}
-#lb{position:fixed;inset:0;width:100vw;width:100dvw;height:100vh;height:100dvh;height:100svh;background:#000;z-index:40;display:none;align-items:center;justify-content:center;padding:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);cursor:zoom-out}
-#lbHint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(255,255,255,.16);color:#fff;font:600 12px 'Manrope',sans-serif;padding:8px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
-#lb.on{display:flex}
-#lb img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -296,7 +318,18 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
   </main>
 </div>
 
-<div id="lb"><img alt=""><span id="lbHint">Ketuk untuk tutup</span></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Foto">
+  <div class="lbTop">
+    <div class="lbWho"><b id="lbName"></b><span id="lbCap" hidden></span></div>
+    <button class="lbX" id="lbClose" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="lbStage"><img alt=""></div>
+  <div class="lbBar">
+    <button class="lbbtn" id="lbLike" aria-label="Suka"></button>
+    <button class="lbbtn" id="lbDl" aria-label="Unduh foto" hidden></button>
+  </div>
+</div>
+
 <div id="toast"></div>
 <div id="gate">
   <form class="gbox" id="gateForm">
@@ -377,7 +410,7 @@ function doPost(e) {
       var blob = Utilities.newBlob(Utilities.base64Decode(d.data), String(d.mime || 'application/octet-stream').split(';')[0], name);
       var nf = f.createFile(blob);
       if (d.name || d.caption) nf.setDescription(String(d.name || '').slice(0, 40) + '\n' + String(d.caption || '').slice(0, 120));
-      if (d.kind === 'photo') { var mm = readJsonFile_(f, 'moderation.json', {}); if (!mm[d.sid]) { mm[d.sid] = 'pending'; writeJsonFile_(f, 'moderation.json', mm); } }
+      if (d.kind === 'photo') { var lkU = LockService.getScriptLock(); lkU.waitLock(25000); try { var mm = readJsonFile_(f, 'moderation.json', {}); if (!mm[d.sid]) { mm[d.sid] = 'pending'; writeJsonFile_(f, 'moderation.json', mm); } } finally { lkU.releaseLock(); } }
       return out_({ ok: true, id: nf.getId() });
     }
     if (d.action === 'delete') {
@@ -404,10 +437,11 @@ function doPost(e) {
       if (d.pin !== ADMIN_PIN) return out_({ ok: false, error: 'PIN salah' });
       if (!/^[a-z0-9]{4,24}$/.test(d.sid)) throw new Error('ID tidak valid');
       if (['approved','rejected'].indexOf(d.decision) < 0) throw new Error('Keputusan tidak valid');
+      var lkM = LockService.getScriptLock(); lkM.waitLock(25000);
       var modM = readJsonFile_(f, 'moderation.json', {});
       if (d.decision === 'rejected') { var itR = f.getFiles(); while (itR.hasNext()) { var xR = itR.next(); if (xR.getName().indexOf('fb_' + d.sid + '_') === 0) xR.setTrashed(true); } var lkR = readJsonFile_(f, 'likes.json', {}); if (lkR[d.sid]) { delete lkR[d.sid]; writeJsonFile_(f, 'likes.json', lkR); } }
       modM[d.sid] = d.decision; writeJsonFile_(f, 'moderation.json', modM);
-      return out_({ ok: true, status: d.decision });
+      lkM.releaseLock(); return out_({ ok: true, status: d.decision });
     }
     if (d.action === 'setconfig') {
       if (d.pin !== ADMIN_PIN) return out_({ ok: false, error: 'PIN salah' });
@@ -821,6 +855,7 @@ function isLiked(sid){return !!sid&&getLiked().includes(sid)}
 function setLiked(sid,on){try{const m=getLiked().filter(s=>s!==sid);if(on)m.unshift(sid);localStorage.setItem('fb.liked',JSON.stringify(m.slice(0,200)))}catch{}}
 const deletedSids=new Set();
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.9-9.8-9.2C.7 8.6 2.4 4.5 5.9 4.5c2 0 3.4 1.1 4.1 2.2l2 2.6 2-2.6c.7-1.1 2.1-2.2 4.1-2.2 3.5 0 5.2 4.1 3.7 7.3C19.5 16.1 12 21 12 21z"/></svg>';
+const DL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg>';
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13M10 11v5M14 11v5"/></svg>';
 
 /* ---------- upload ---------- */
@@ -871,8 +906,8 @@ async function loadGallery(first){
 function renderGrid(items){
   const grid=$('#grid');grid.innerHTML='';
   for(const it of items){
-    const a=document.createElement('article');a.className='gcard';a.dataset.sid=it.sid||'';a.dataset.voice=it.voice?'1':'';const cp=esc(it.caption||'');const gcapHtml=cp?`<div class="gcap"><span class="gcaptext">${cp}</span></div>`:'';
-    a.innerHTML=`<div class="gimg" data-id="${it.photo}"></div><div class="ginfo"><div class="grow"><button class="lovebtn${isLiked(it.sid)?' liked':''}" data-like="${esc(it.sid)}" aria-label="Suka">${HEART}<span class="lovecount"><b>${it.likes||0}</b></span></button>`+(it.voice?`<button class="vbtn" data-v="${it.voice}" aria-label="Putar voice note"><span class="pi">${ico('play')}</span></button>`:'')+(isMine(it.sid)?`<button class="delbtn" data-del="${esc(it.sid)}" aria-label="Hapus foto">${TRASH}</button>`:'')+`</div>${gcapHtml}</div>`;
+    const a=document.createElement('article');a.className='gcard';a.dataset.sid=it.sid||'';a.dataset.voice=it.voice?'1':'';a.dataset.name=it.name||'';a.dataset.cap=it.caption||'';const cp=esc(it.caption||'');const gcapHtml=cp?`<div class="gcap"><span class="gcaptext">${cp}</span></div>`:'';
+    a.innerHTML=`<div class="gimg" data-id="${it.photo}"></div><div class="ginfo"><div class="grow"><button class="lovebtn${isLiked(it.sid)?' liked':''}" data-like="${esc(it.sid)}" aria-label="Suka">${HEART}<span class="lovecount"><b>${it.likes||0}</b></span></button>`+(it.voice?`<button class="vbtn" data-v="${it.voice}" aria-label="Putar voice note"><span class="pi">${ico('play')}</span></button>`:'')+(isMine(it.sid)?`<button class="dlbtn" data-dl="${it.photo}" data-sid="${esc(it.sid)}" aria-label="Unduh foto">${DL}</button><button class="delbtn" data-del="${esc(it.sid)}" aria-label="Hapus foto">${TRASH}</button>`:'')+`</div>${gcapHtml}</div>`;
     grid.appendChild(a);loadThumb($('.gimg',a),it.photo);
   }
 }
@@ -923,7 +958,7 @@ async function deleteMine(sid,btn){
     if(curAudio){curAudio.pause();curAudio=null;curBtn=null}
     await post({action:'delete',sid});
     deletedSids.add(sid);removeMine(sid);setLiked(sid,false);
-    if(card){const lb=$('#lb');if(lb.classList.contains('on'))lb.classList.remove('on');card.classList.add('removing');setTimeout(()=>{card.remove();const grid=$('#grid');if(!grid.children.length)$('#gStatus').textContent='Belum ada foto. Jadilah yang pertama.';lastKey=[...grid.querySelectorAll('.gcard')].map(c=>c.dataset.sid+(c.dataset.voice==='1'?'v':'')+':'+($('.lovecount b',c)?+$('.lovecount b',c).textContent||0:0)).join();},180)}else{lastKey='';loadGallery(true)}
+    if(card){closeLb();card.classList.add('removing');setTimeout(()=>{card.remove();const grid=$('#grid');if(!grid.children.length)$('#gStatus').textContent='Belum ada foto. Jadilah yang pertama.';lastKey=[...grid.querySelectorAll('.gcard')].map(c=>c.dataset.sid+(c.dataset.voice==='1'?'v':'')+':'+($('.lovecount b',c)?+$('.lovecount b',c).textContent||0:0)).join();},180)}else{lastKey='';loadGallery(true)}
     toast('Foto berhasil dihapus');
   }catch(e){toast('Gagal menghapus: '+netMsg(e));if(btn)btn.disabled=false}
 }
@@ -951,11 +986,59 @@ document.addEventListener('dragstart',e=>{
 })();
 $('#grid').addEventListener('click',e=>{
   const lk=e.target.closest('[data-like]');if(lk){e.stopPropagation();toggleLike(lk.dataset.like,lk);return}
+  const dl=e.target.closest('.dlbtn');if(dl){downloadPhoto(dl.dataset.dl,dl.dataset.sid,dl);return}
   const d=e.target.closest('.delbtn');if(d){deleteMine(d.dataset.del,d);return}
-  const g=e.target.closest('.gimg');if(g){const lb=$('#lb');const card=g.closest('.gcard');lbSid=card?card.dataset.sid||'':'';lb.dataset.sid=lbSid;const lbImg=$('img',lb);lbImg.draggable=false;lbImg.src=thumb(g.dataset.id,1600);lb.classList.add('on');document.body.style.overflow='hidden';return}
+  const g=e.target.closest('.gimg');if(g){openLb(g.closest('.gcard'),g.dataset.id);return}
   const v=e.target.closest('.vbtn');if(v)toggleVoice(v);
 });
-$('#lb').onclick=()=>{$('#lb').classList.remove('on');document.body.style.overflow='';};
+let lbCardEl=null,lbPhoto='';
+const lbCard=()=>{if(lbCardEl&&lbCardEl.isConnected)return lbCardEl;lbCardEl=lbSid?$(`#grid [data-sid="${lbSid}"]`):null;return lbCardEl};
+function syncLb(){
+  const c=lbCard(),n=c&&$('.lovecount b',c)?$('.lovecount b',c).textContent:'0';
+  const b=$('#lbLike');b.classList.toggle('liked',isLiked(lbSid));
+  b.innerHTML=`${HEART}<span>${esc(n)}</span>`;
+}
+function openLb(card,photoId){
+  const lb=$('#lb');lbCardEl=card||null;lbSid=card?card.dataset.sid||'':'';lbPhoto=photoId;lb.dataset.sid=lbSid;
+  const nm=card?card.dataset.name||'':'',cp=card?card.dataset.cap||'':'';
+  $('#lbName').textContent=nm||'Foto';
+  const ce=$('#lbCap');ce.textContent=cp;ce.hidden=!cp;
+  const dl=$('#lbDl');dl.innerHTML=DL+'<span>Unduh</span>';dl.hidden=!isMine(lbSid);dl.disabled=false;
+  $('#lbLike').hidden=!lbSid;syncLb();
+  const img=$('img',lb);img.draggable=false;img.src=thumb(photoId,1600);
+  lb.classList.add('on');document.body.style.overflow='hidden';
+}
+function closeLb(){$('#lb').classList.remove('on');document.body.style.overflow='';$('#lb img').removeAttribute('src')}
+async function downloadPhoto(id,sid,btn){
+  if(!id||!isMine(sid)||(btn&&btn.disabled))return;
+  if(btn)btn.disabled=true;
+  try{
+    // Ambil file asli (resolusi penuh) sebagai blob lalu simpan; kalau diblokir browser, pakai tautan unduh Drive.
+    const r=await fetch(`https://lh3.googleusercontent.com/d/${id}=s0`);
+    if(!r.ok)throw new Error('http '+r.status);
+    const b=await r.blob();if(!b.size)throw new Error('kosong');
+    const url=URL.createObjectURL(b),a=document.createElement('a');
+    a.href=url;a.download=`fotobooth-${sid}.jpg`;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);toast('Foto diunduh');
+  }catch{
+    const a=document.createElement('a');a.href=`https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;a.target='_blank';a.rel='noopener';
+    document.body.appendChild(a);a.click();a.remove();toast('Mengunduh foto...');
+  }finally{if(btn)btn.disabled=false}
+}
+$('#lb').onclick=e=>{
+  const b=e.target.closest('button');
+  if(b){
+    e.stopPropagation();
+    if(b.id==='lbClose')closeLb();
+    else if(b.id==='lbLike'){const c=lbCard(),lk=c&&$('.lovebtn',c);if(lk){lk.click();syncLb();setTimeout(syncLb,1500)}}
+    else if(b.id==='lbDl')downloadPhoto(lbPhoto,lbSid,b);
+    return;
+  }
+  if(e.target.closest('.lbWho'))return;
+  closeLb();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lb').classList.contains('on'))closeLb()});
+
 $('#gRefresh').onclick=()=>{lastKey='';loadGallery(true)};
 $('#gAgain').onclick=()=>{if(curAudio){curAudio.pause();curAudio=null;curBtn=null}resetSession();$('#nameIn').value='';go('s-start')};
 
@@ -1121,6 +1204,7 @@ function openAdmin(){
   $('#a_save').onclick=saveAdmin;
   if(scriptUrl)apiAt(scriptUrl,'config').then(r=>{$('#a_folder').value=r.folderId;$('#a_finfo').textContent='Folder aktif: '+r.folderUrl}).catch(()=>{});
   updateLogoPreview();prevSoon();
+  if(scriptUrl&&adminPin)post({action:'pending',pin:adminPin}).then(r=>{const tb=document.querySelector('.tab[data-t="mod"]');if(tb&&Array.isArray(r.items)&&r.items.length)tb.textContent=`Kurasi (${r.items.length})`}).catch(()=>{});
 }
 let prevQ=0;
 function updateLogoPreview(){
@@ -1149,13 +1233,14 @@ async function loadMod(){
   const box=$('#modList');if(!box)return;box.innerHTML='<p class="sub">Memuat antrean kurasi...</p>';
   try{
     const r=await post({action:'pending',pin:adminPin});
+    if(!r||!Array.isArray(r.items)){box.innerHTML='<p class="sub">Script Google Apps yang terpasang masih versi lama (belum ada fitur kurasi). Buka tab Google Drive, salin kode terbaru, tempel di script.google.com, lalu Deploy &gt; Manage deployments &gt; Edit &gt; Version: New version &gt; Deploy.</p>';return}
     const tab=document.querySelector('.tab[data-t="mod"]');if(tab)tab.textContent=r.items.length?`Kurasi (${r.items.length})`:'Kurasi';
     if(!r.items.length){box.innerHTML='<p class="sub">Tidak ada foto menunggu kurasi.</p>';return}
     box.innerHTML='';
     for(const it of r.items){
       const d=document.createElement('article');d.className='moditem';
       const when=it.t?new Date(it.t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-      d.innerHTML=`<div class="modphoto" data-zoom="${thumb(it.photo,1600)}"><img src="${thumb(it.photo,1080)}" alt="Foto ${esc(it.name||'Tamu')}" loading="lazy"><span class="modzoom">Ketuk untuk memperbesar</span></div><div class="modbody"><div class="mname">${esc(it.name||'Tamu')}</div>${it.caption?`<div class="mcap">${esc(it.caption)}</div>`:''}<div class="mtime">${when}</div><div class="msid">${esc(it.sid)}</div>${it.voice?`<button class="mvoice" data-voice="${it.voice}">Putar voice note</button>`:''}<div class="mactions"><button class="btn dark" data-mod="approved">Setujui</button><button class="btn plain" data-mod="rejected">Tolak</button></div></div>`;
+      d.innerHTML=`<div class="modphoto" data-zoom="${thumb(it.photo,1600)}"><img src="${thumb(it.photo,1080)}" alt="Foto ${esc(it.name||'Tamu')}" loading="lazy" onerror="this.style.display='none';this.parentNode.classList.add('noimg')"><span class="modzoom">Ketuk untuk memperbesar</span></div><div class="modbody"><div class="mname">${esc(it.name||'Tamu')}</div>${it.caption?`<div class="mcap">${esc(it.caption)}</div>`:''}<div class="mtime">${when}</div><div class="msid">${esc(it.sid)}</div>${it.voice?`<button class="mvoice" data-voice="${it.voice}">Putar voice note</button>`:''}<div class="mactions"><button class="btn dark" data-mod="approved">Setujui</button><button class="btn plain" data-mod="rejected">Tolak</button></div></div>`;
       const ph=$('.modphoto',d);if(ph)ph.onclick=()=>{const lb=$('#modLB'),im=$('#modLBImg');if(lb&&im){im.src=ph.dataset.zoom;lb.classList.add('on')}};
       const vb=$('.mvoice',d);if(vb)vb.onclick=()=>toggleModVoice(vb,it.voice);
       d.querySelectorAll('[data-mod]').forEach(b=>b.onclick=async()=>{
