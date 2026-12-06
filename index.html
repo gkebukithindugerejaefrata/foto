@@ -79,6 +79,11 @@ main{position:relative;flex:1;min-height:0}
 .shutter:disabled{opacity:.5}
 
 /* voice */
+#s-caption{justify-content:flex-start}
+#s-caption>:first-child{margin-top:auto}
+#s-caption>:last-child{margin-bottom:auto}
+#capPrev{width:max(150px,min(100%,calc((100dvh - 440px)*.5625),320px));margin-bottom:14px;flex:none;box-shadow:0 14px 34px rgba(6,10,90,.45)}
+#s-caption h2{font-size:26px;margin-bottom:6px}
 .thumb{width:76px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;border:4px solid #fff;transform:rotate(-4deg);box-shadow:0 10px 24px rgba(6,10,90,.4);margin-bottom:18px}
 #s-voice h2{font-size:30px;margin-bottom:8px}
 .recbox{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0 6px}
@@ -260,15 +265,10 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
           <button class="btn ghost sm" id="camRetry">Coba lagi</button>
         </div>
       </div>
-      <div class="cardprev" id="cardPrev" hidden><canvas id="cardCv" width="1080" height="1920"></canvas></div>
       <div class="bar" id="liveBar">
         <button class="round" id="btnSwitch" aria-label="Ganti kamera" data-ico="switch"></button>
         <button class="shutter" id="shutter" aria-label="Ambil foto"></button>
         <label class="round" for="fileIn" aria-label="Pilih dari perangkat" data-ico="img"></label>
-      </div>
-      <div class="bar" id="revBar" hidden>
-        <button class="btn ghost" id="retake">Ulangi</button>
-        <button class="btn" id="photoNext">Lanjut</button>
       </div>
       <input type="file" id="fileIn" accept="image/*" capture="user" hidden>
     </section>
@@ -292,12 +292,13 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
     </section>
 
     <section class="screen center" id="s-caption">
-      <img class="thumb" id="capThumb" alt="">
-      <h2>Tulis caption</h2>
-      <p class="sub">Caption akan tampil di bawah fotomu, seperti caption Instagram. Boleh dikosongkan.</p>
-      <textarea id="capIn" class="capIn" rows="3" maxlength="120" placeholder="Tulis caption..."></textarea>
+      <div class="cardprev" id="capPrev"><canvas id="capCv" width="1080" height="1920"></canvas></div>
+      <h2>Cek hasil &amp; tulis caption</h2>
+      <p class="sub">Caption tampil di bawah fotomu dan preview ikut berubah. Boleh dikosongkan.</p>
+      <textarea id="capIn" class="capIn" rows="2" maxlength="120" placeholder="Tulis caption..."></textarea>
       <p class="capCount" id="capCount">0 / 120</p>
-      <div class="bar"><button class="btn ghost" id="capBack">Kembali</button><button class="btn ghost" id="capSkip">Lewati</button><button class="btn" id="capNext">Lanjut</button></div>
+      <div class="bar"><button class="btn big" id="capNext" style="flex-basis:100%;max-width:300px">Lanjut</button></div>
+      <div class="bar" style="margin-top:4px"><button class="btn ghost sm" id="capRetake">Foto ulang</button><button class="btn ghost sm" id="capBack">Kembali</button><button class="btn ghost sm" id="capSkip">Tanpa caption</button></div>
     </section>
 
     <section class="screen center" id="s-upload">
@@ -584,10 +585,12 @@ function drawCard(c,photo,t,frame,name,caption){
   if(t.bgMode==='gradient'){const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,t.bg1);g.addColorStop(1,t.bg2);c.fillStyle=g}else c.fillStyle=t.bg1;
   c.fillRect(0,0,W,H);
   if(frame)c.drawImage(frame,0,0,W,H);
-  c.save();if(!full){rr(c,x,y,w,h,t.radius);c.clip()}
-  if(photo)c.drawImage(photo,x,y,w,h);else placeholder(c,x,y,w,h);
+  let px=x,py=y,pw=w,ph=h;
+  if(photo&&!full&&photo.width&&photo.height){pw=photo.width;ph=photo.height;px=Math.round(x+(w-pw)/2);py=Math.round(y+(h-ph)/2)}
+  c.save();if(!full){rr(c,px,py,pw,ph,t.radius);c.clip()}
+  if(photo)c.drawImage(photo,px,py,pw,ph);else placeholder(c,x,y,w,h);
   c.restore();
-  if(!full){rr(c,x,y,w,h,t.radius);c.lineWidth=8;c.strokeStyle=t.accent;c.stroke()}
+  if(!full){rr(c,px,py,pw,ph,t.radius);c.lineWidth=8;c.strokeStyle=t.accent;c.stroke()}
   else{const g=c.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.72)');c.fillStyle=g;c.fillRect(0,H*.55,W,H*.45)}
   const fam=`"${t.font}", ${FONTS[t.font]||'serif'}`;c.textAlign='center';c.textBaseline='middle';
   const nameSize=Math.max(30,Math.min(160,+t.nameSize||104)),capSize=Math.max(24,Math.min(140,+t.titleSize||88));
@@ -695,7 +698,7 @@ function enterPhoto(){
   setRatio(isPortrait()?3/4:4/3);
   facing=cfg.facing||'user';showLive();startCam();
 }
-function showLive(){$('#vf').hidden=false;$('#cardPrev').hidden=true;$('#liveBar').hidden=false;$('#revBar').hidden=true;busy=false;$('#shutter').disabled=false}
+function showLive(){$('#vf').hidden=false;$('#liveBar').hidden=false;busy=false;$('#shutter').disabled=false}
 let camTok=0;
 // 4:3 = rasio asli sensor kebanyakan kamera. resizeMode:none mencegah browser memotong (crop-and-scale) frame.
 const camWant=portrait=>({video:{facingMode:{ideal:facing},width:{ideal:portrait?1440:1920},height:{ideal:portrait?1920:1440},resizeMode:{ideal:'none'}},audio:false});
@@ -742,31 +745,37 @@ function coverCanvas(src,sw,sh,mirror){
   const f=Math.min(w/sw,h/sh),rw=sw*f,rh=sh*f;
   x.save();flip();x.drawImage(src,(w-rw)/2,(h-rh)/2,rw,rh);x.restore();return c;
 }
-async function showReview(){
-  const cv=$('#cardCv');cv.dataset.live='1';await renderCard(cv,S.photo,cfg.tpl,S.name,S.caption);
-  $('#vf').hidden=true;$('#cardPrev').hidden=false;$('#liveBar').hidden=true;$('#revBar').hidden=false;
+// Foto utuh tanpa crop & tanpa latar blur: kanvas foto mengikuti rasio asli frame kamera,
+// lalu kartu menaruhnya di tengah area foto (lihat drawCard). Layout 'full' memang satu layar penuh, jadi tetap memakai latar blur.
+function fitCanvas(src,sw,sh,mirror){
+  const [, ,w,h]=rect();const f=Math.min(w/sw,h/sh);
+  const cw=Math.max(1,Math.round(sw*f)),ch=Math.max(1,Math.round(sh*f));
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+  if(mirror){x.translate(cw,0);x.scale(-1,1)}
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,0,0,cw,ch);return c;
+}
+const makePhoto=(src,sw,sh,mirror)=>(cfg.tpl.layout==='full'?coverCanvas:fitCanvas)(src,sw,sh,mirror);
+// Setelah foto diambil langsung lanjut ke voice note; preview hasil akhir ada di langkah caption.
+async function finishPhoto(){
+  S.cardBlob=null;await rebuildCard();
+  if(!S.cardBlob){toast('Gagal memproses foto');S.photo=null;showLive();startCam();return}
+  go('s-voice');
 }
 $('#shutter').onclick=async()=>{
   if(busy||!stream)return;busy=true;$('#shutter').disabled=true;const cnt=$('#count');
   for(let n=+cfg.countdown||0;n>0;n--){cnt.textContent=n;cnt.hidden=false;cnt.classList.remove('pop');void cnt.offsetWidth;cnt.classList.add('pop');await sleep(1000)}
   cnt.hidden=true;const fl=$('#flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
-  S.photo=coverCanvas(video,video.videoWidth||1280,video.videoHeight||720,facing==='user'&&cfg.mirror);
-  stopCam();await showReview();busy=false;
+  S.photo=makePhoto(video,video.videoWidth||1280,video.videoHeight||720,facing==='user'&&cfg.mirror);
+  stopCam();await finishPhoto();busy=false;
 };
 $('#btnSwitch').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
 $('#camRetry').onclick=startCam;
-$('#retake').onclick=()=>{S.photo=null;showLive();startCam()};
 $('#fileIn').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const url=URL.createObjectURL(f);const img=await loadImg(url);S.photo=coverCanvas(img,img.naturalWidth,img.naturalHeight,false);URL.revokeObjectURL(url);stopCam();await showReview()}
+  try{const url=URL.createObjectURL(f);const img=await loadImg(url);S.photo=makePhoto(img,img.naturalWidth,img.naturalHeight,false);URL.revokeObjectURL(url);stopCam();await finishPhoto()}
   catch{toast('Foto tidak bisa dibaca')}
   e.target.value='';
 };
-$('#photoNext').onclick=async()=>{
-  const b=await toBlob($('#cardCv'),'image/jpeg',.9);if(!b){toast('Gagal memproses foto');return}
-  S.cardBlob=b;go('s-voice');
-};
-
 /* ---------- voice note ---------- */
 let rec=null,recStream=null,chunks=[],recT=null,recStart=0,vst='idle',prevAudio=null,voiceUrl='';
 function setRing(p){const b=$('#vProg');if(b)b.style.width=Math.round(Math.min(p,1)*100)+'%'}
@@ -809,19 +818,35 @@ $('#vPlay').onclick=()=>{
 $('#vNext').onclick=()=>{if(prevAudio){prevAudio.pause();prevAudio=null}go('s-caption')};
 
 /* ---------- caption ---------- */
+let capBusy=false,capDirty=false,capT=0;
+const capText=()=>($('#capIn').value||'').trim().slice(0,120);
+async function drawCapPrev(){
+  if(capBusy){capDirty=true;return}
+  capBusy=true;
+  try{
+    do{
+      capDirty=false;
+      const off=document.createElement('canvas');off.dataset.live='1';
+      await renderCard(off,S.photo,cfg.tpl,S.name,capText());
+      $('#capCv').getContext('2d').drawImage(off,0,0);
+    }while(capDirty);
+  }catch{}
+  capBusy=false;
+}
 function enterCaption(){
-  if(S.cardBlob){try{const u=URL.createObjectURL(S.cardBlob);$('#capThumb').src=u}catch{}}
-  const inp=$('#capIn');if(inp){inp.value=S.caption||'';const cc=$('#capCount');if(cc)cc.textContent=`${inp.value.length} / 120`}
+  const inp=$('#capIn');inp.value=S.caption||'';$('#capCount').textContent=`${inp.value.length} / 120`;
+  drawCapPrev();
 }
 async function rebuildCard(){
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.dataset.live='1';
   await renderCard(cv,S.photo,cfg.tpl,S.name,S.caption);
   const b=await toBlob(cv,'image/jpeg',.9);if(b)S.cardBlob=b;
 }
-$('#capIn').addEventListener('input',e=>{const cc=$('#capCount');if(cc)cc.textContent=`${e.target.value.length} / 120`});
+$('#capIn').addEventListener('input',e=>{$('#capCount').textContent=`${e.target.value.length} / 120`;clearTimeout(capT);capT=setTimeout(drawCapPrev,90)});
 $('#capBack').onclick=()=>go('s-voice');
-$('#capSkip').onclick=async()=>{S.caption='';await rebuildCard();go('s-upload')};
-$('#capNext').onclick=async()=>{S.caption=($('#capIn').value||'').trim().slice(0,120);await rebuildCard();go('s-upload')};
+$('#capRetake').onclick=()=>{S.photo=null;S.cardBlob=null;go('s-photo')};
+$('#capSkip').onclick=async()=>{S.caption='';$('#capSkip').disabled=true;await rebuildCard();$('#capSkip').disabled=false;go('s-upload')};
+$('#capNext').onclick=async()=>{const b=$('#capNext');b.disabled=true;S.caption=capText();await rebuildCard();b.disabled=false;go('s-upload')};
 
 /* ---------- iPhone audio: unlock + blob URL ---------- */
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
