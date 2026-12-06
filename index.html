@@ -63,7 +63,10 @@ main{position:relative;flex:1;min-height:0}
 .vf{aspect-ratio:var(--ratio,.9);width:min(100%,calc((100dvh - 270px)*var(--ratio,.9)))}
 .cardprev{aspect-ratio:9/16;width:min(100%,calc((100dvh - 270px)*.5625));background:#fff}
 .cardprev canvas{width:100%;height:100%;display:block}
-.vf video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.vf video{position:absolute;inset:0;width:100%;height:100%;display:block}
+#videoBg{object-fit:cover;filter:blur(32px) brightness(.85) saturate(1.1);transform:scale(1.08);background:#000}
+#video{object-fit:contain;background:transparent}
+.vf .count,.vf .flash,.vf .camerr{z-index:2}
 .count{position:absolute;inset:0;display:grid;place-items:center;font:800 170px 'Bricolage Grotesque',sans-serif;color:var(--lemon);text-shadow:0 6px 30px rgba(0,0,0,.5)}
 .count.pop{animation:pop 1s ease}
 @keyframes pop{0%{transform:scale(1.6);opacity:0}25%{opacity:1}100%{transform:scale(.8);opacity:.2}}
@@ -227,6 +230,7 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
 
     <section class="screen" id="s-photo">
       <div class="vf" id="vf">
+        <video id="videoBg" playsinline muted autoplay aria-hidden="true"></video>
         <video id="video" playsinline muted autoplay></video>
         <div class="count" id="count" hidden></div>
         <div class="flash" id="flash"></div>
@@ -660,11 +664,14 @@ async function startCam(){
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1080},height:{ideal:1920}},audio:false});
     video.srcObject=stream;await video.play().catch(()=>{});
-    video.style.transform=(facing==='user'&&cfg.mirror)?'scaleX(-1)':'none';
+    const bg=$('#videoBg');if(bg){bg.srcObject=stream;bg.play().catch(()=>{});}
+    const mir=facing==='user'&&cfg.mirror;
+    video.style.transform=mir?'scaleX(-1)':'none';
+    if(bg)bg.style.transform=mir?'scale(-1.08, 1.08)':'scale(1.08)';
   }catch(e){camFail(e&&e.name==='NotAllowedError'?'Izin kamera ditolak. Izinkan kamera di browser, lalu coba lagi.':'Kamera tidak bisa dibuka.')}
 }
 function camFail(m){$('#camErrMsg').textContent=m;$('#camErr').hidden=false}
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;const bg=$('#videoBg');if(bg)bg.srcObject=null}
 function stopPreview(){}
 function coverCanvas(src,sw,sh,mirror){
   const [, ,w,h]=rect();const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
@@ -860,14 +867,12 @@ async function toggleVoice(b){
   if(curBtn===b&&curAudio){curAudio.pause();curAudio=null;resetVoiceBtn(b);curBtn=null;return}
   if(curAudio){curAudio.pause();curAudio=null;resetVoiceBtn(curBtn);curBtn=null}
   const id=b.dataset.v;
-  // Buat Audio langsung di dalam ketukan (iOS butuh gesture) — jangan buat setelah await.
   const au=new Audio();au.playsInline=true;au.preload='auto';
   curAudio=au;curBtn=b;
   try{
     if(!audioCache[id]){
       b.classList.add('load');
       const r=await api('audio',{id});
-      // iPhone lama tidak bisa putar webm — beri pesan jelas, bukan diam saja.
       if(isIOS&&/webm|ogg/.test(String(r.mime||''))){toast('Voice note ini format webm — iPhone lama tidak bisa memutarnya. Coba update iOS ke 17+ atau dengarkan di Android.')}
       au.src=getAudioURL(id,r.mime,r.data);
     }else{au.src=audioCache[id]}
@@ -913,8 +918,6 @@ document.addEventListener('dragstart',e=>{
   if(card){if(isMine(card.dataset.sid))return;e.preventDefault();return}
   if(e.target.closest('#lb,.gimg'))e.preventDefault();
 });
-// Tombol fullscreen header: iPhone Safari tidak mendukung Fullscreen API untuk halaman web.
-// Di iPhone, tombol ini memberi tahu cara dapat tampilan penuh (Add to Home Screen), bukan gagal diam-diam.
 (function(){
   const fsBtn=$('#fs');if(!fsBtn)return;
   fsBtn.onclick=()=>{
