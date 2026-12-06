@@ -60,12 +60,11 @@ main{position:relative;flex:1;min-height:0}
 /* foto */
 #s-photo{align-items:center}
 .vf,.cardprev{position:relative;border-radius:22px;overflow:hidden;background:#000;margin:0 auto}
-.vf{aspect-ratio:var(--ratio,.9);width:min(100%,calc((100dvh - 270px)*var(--ratio,.9)))}
+.vf{flex:none;aspect-ratio:var(--ratio,.75);width:min(100%,calc((100dvh - 270px)*var(--ratio,.75)))}
 .cardprev{aspect-ratio:9/16;width:min(100%,calc((100dvh - 270px)*.5625));background:#fff}
 .cardprev canvas{width:100%;height:100%;display:block}
-.vf video{position:absolute;inset:0;width:100%;height:100%;display:block}
-#videoBg{object-fit:cover;filter:blur(32px) brightness(.85) saturate(1.1);transform:scale(1.08);background:#000}
-#video{object-fit:contain;background:transparent}
+/* kotak viewfinder selalu mengikuti rasio asli frame kamera -> seluruh frame terlihat, tidak ada crop */
+.vf video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#000}
 .vf .count,.vf .flash,.vf .camerr{z-index:2}
 .count{position:absolute;inset:0;display:grid;place-items:center;font:800 170px 'Bricolage Grotesque',sans-serif;color:var(--lemon);text-shadow:0 6px 30px rgba(0,0,0,.5)}
 .count.pop{animation:pop 1s ease}
@@ -230,7 +229,6 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
 
     <section class="screen" id="s-photo">
       <div class="vf" id="vf">
-        <video id="videoBg" playsinline muted autoplay aria-hidden="true"></video>
         <video id="video" playsinline muted autoplay></video>
         <div class="count" id="count" hidden></div>
         <div class="flash" id="flash"></div>
@@ -653,39 +651,62 @@ async function syncRemote(){
 let stream=null,facing='user',busy=false;
 const video=$('#video');
 const rect=()=>(LAYOUTS[cfg.tpl.layout]||LAYOUTS.polaroid).photo;
+const isPortrait=()=>innerHeight>=innerWidth;
+function setRatio(r){$('#vf').style.setProperty('--ratio',r.toFixed(4))}
+// Rasio viewfinder = rasio frame kamera yang sebenarnya (seperti aplikasi kamera HP), ikut berubah saat HP diputar.
+function syncRatio(){if(video.videoWidth&&video.videoHeight)setRatio(video.videoWidth/video.videoHeight)}
+video.addEventListener('loadedmetadata',syncRatio);
+video.addEventListener('resize',syncRatio);
 function enterPhoto(){
-  const [, ,w,h]=rect();$('#vf').style.setProperty('--ratio',(w/h).toFixed(4));
+  setRatio(isPortrait()?3/4:4/3);
   facing=cfg.facing||'user';showLive();startCam();
 }
 function showLive(){$('#vf').hidden=false;$('#cardPrev').hidden=true;$('#liveBar').hidden=false;$('#revBar').hidden=true;busy=false;$('#shutter').disabled=false}
+let camTok=0;
+// 4:3 = rasio asli sensor kebanyakan kamera. resizeMode:none mencegah browser memotong (crop-and-scale) frame.
+const camWant=portrait=>({video:{facingMode:{ideal:facing},width:{ideal:portrait?1440:1920},height:{ideal:portrait?1920:1440},resizeMode:{ideal:'none'}},audio:false});
+async function attachStream(){
+  video.srcObject=null;video.srcObject=stream;
+  await new Promise(r=>{if(video.readyState>=1)r();else video.addEventListener('loadedmetadata',r,{once:true});setTimeout(r,2000)});
+  await video.play().catch(()=>{});
+  syncRatio();
+  video.style.transform=(facing==='user'&&cfg.mirror)?'scaleX(-1)':'none';
+}
 async function startCam(){
-  stopCam();$('#camErr').hidden=true;
+  stopCam();$('#camErr').hidden=true;const tok=camTok;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camFail('Kamera butuh koneksi aman (https).');return}
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1080},height:{ideal:1920}},audio:false});
-    video.srcObject=stream;await video.play().catch(()=>{});
-    const bg=$('#videoBg');if(bg){bg.srcObject=stream;bg.play().catch(()=>{});}
-    const mir=facing==='user'&&cfg.mirror;
-    video.style.transform=mir?'scaleX(-1)':'none';
-    if(bg)bg.style.transform=mir?'scale(-1.08, 1.08)':'scale(1.08)';
+    const portrait=isPortrait();
+    let s=await navigator.mediaDevices.getUserMedia(camWant(portrait));
+    if(tok!==camTok){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;await attachStream();
+    // Sebagian HP mengirim frame landscape padahal layar portrait (atau sebaliknya) -> minta ulang dengan dimensi dibalik.
+    const framePortrait=video.videoHeight>=video.videoWidth;
+    if(matchMedia('(pointer:coarse)').matches&&framePortrait!==portrait){
+      try{
+        const s2=await navigator.mediaDevices.getUserMedia(camWant(!portrait));
+        if(tok!==camTok){s2.getTracks().forEach(t=>t.stop());return}
+        stream.getTracks().forEach(t=>t.stop());stream=s2;await attachStream();
+      }catch{}
+    }
   }catch(e){camFail(e&&e.name==='NotAllowedError'?'Izin kamera ditolak. Izinkan kamera di browser, lalu coba lagi.':'Kamera tidak bisa dibuka.')}
 }
 function camFail(m){$('#camErrMsg').textContent=m;$('#camErr').hidden=false}
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;const bg=$('#videoBg');if(bg)bg.srcObject=null}
+function stopCam(){camTok++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null}
 function stopPreview(){}
 function coverCanvas(src,sw,sh,mirror){
   const [, ,w,h]=rect();const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
-  // Latar blur dari foto yang sama (mode cover) supaya area terisi penuh tanpa hitam,
-  // lalu foto utuh digambar di atasnya dengan mode contain — tidak ada lagi crop / ngezoom.
-  const sc=Math.max(w/sw,h/sh),rwc=sw*sc,rhc=sh*sc;
-  x.save();if(mirror){x.translate(w,0);x.scale(-1,1)}
-  try{x.filter='blur(32px) brightness(.85)';}catch{}
-  x.drawImage(src,(w-rwc)/2,(h-rhc)/2,rwc,rhc);
-  try{x.filter='none';}catch{}
-  x.restore();
-  // Foto utuh (contain): seluruh subjek masuk frame, tidak terpotong.
-  const s=Math.min(w/sw,h/sh),rw=sw*s,rh=sh*s;x.save();if(mirror){x.translate(w,0);x.scale(-1,1)}
-  x.drawImage(src,(w-rw)/2,(h-rh)/2,rw,rh);x.restore();return c;
+  const flip=()=>{if(mirror){x.translate(w,0);x.scale(-1,1)}};
+  // Latar: salinan mini dari foto yang sama lalu diperbesar = blur. Cara ini jalan di semua browser
+  // (ctx.filter tidak didukung Safari, hasilnya jadi salinan tajam yang kelihatan seperti crop).
+  const k=24,sc=Math.max(w/sw,h/sh),tw=Math.max(8,Math.round(w/k)),th=Math.max(8,Math.round(h/k));
+  const t=document.createElement('canvas');t.width=tw;t.height=th;
+  t.getContext('2d').drawImage(src,(tw-sw*sc/k)/2,(th-sh*sc/k)/2,sw*sc/k,sh*sc/k);
+  x.save();flip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(t,0,0,w,h);x.restore();
+  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,0,w,h);
+  // Foto utuh (contain): seluruh frame kamera masuk, tidak terpotong.
+  const f=Math.min(w/sw,h/sh),rw=sw*f,rh=sh*f;
+  x.save();flip();x.drawImage(src,(w-rw)/2,(h-rh)/2,rw,rh);x.restore();return c;
 }
 async function showReview(){
   const cv=$('#cardCv');cv.dataset.live='1';await renderCard(cv,S.photo,cfg.tpl,S.name,S.caption);
