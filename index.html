@@ -79,11 +79,19 @@ main{position:relative;flex:1;min-height:0}
 .shutter:disabled{opacity:.5}
 
 /* voice */
-#s-caption{justify-content:flex-start}
-#s-caption>:first-child{margin-top:auto}
-#s-caption>:last-child{margin-bottom:auto}
-#capPrev{width:max(150px,min(100%,calc((100dvh - 440px)*.5625),320px));margin-bottom:14px;flex:none;box-shadow:0 14px 34px rgba(6,10,90,.45)}
-#s-caption h2{font-size:26px;margin-bottom:6px}
+#s-caption{overflow:hidden;gap:10px;padding-top:2px}
+.capTop{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.capTop h2{margin:0;flex:1;text-align:center;font:800 17px 'Bricolage Grotesque','Manrope',sans-serif}
+.cbtn{appearance:none;border:0;background:var(--soft);color:#fff;border-radius:999px;min-width:40px;height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 14px 'Manrope',sans-serif;cursor:pointer}
+.cbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.capStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
+#capPrev{flex:none;width:min(100cqw,calc(100cqh*.5625));aspect-ratio:9/16;border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(6,10,90,.45)}
+.capDock{flex:none;display:flex;align-items:flex-end;gap:8px}
+.capField{flex:1;min-width:0;position:relative;background:#fff;border-radius:24px}
+.capField textarea{display:block;width:100%;border:0;background:transparent;resize:none;outline:none;font:600 15px/1.4 'Manrope',sans-serif;color:var(--ink);padding:13px 58px 13px 16px;max-height:96px;border-radius:24px}
+.capField textarea:focus{box-shadow:0 0 0 3px var(--lemon)}
+.capField .n{position:absolute;right:14px;bottom:14px;font:700 11px 'Manrope',sans-serif;color:#8b90b8;pointer-events:none}
+.capDock .btn{flex:none;min-height:48px;padding:0 24px}
 .thumb{width:76px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;border:4px solid #fff;transform:rotate(-4deg);box-shadow:0 10px 24px rgba(6,10,90,.4);margin-bottom:18px}
 #s-voice h2{font-size:30px;margin-bottom:8px}
 .recbox{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0 6px}
@@ -223,9 +231,6 @@ main{position:relative;flex:1;min-height:0}
 .mlbBar{flex:none;display:flex;justify-content:center;gap:10px;padding:10px 16px 16px}
 .mlbBar .mbtn{flex:1;max-width:220px;min-height:50px;font-size:15px}
 .modLB .mbtn.rej{background:rgba(255,255,255,.14);color:#ffb7c3;border:0}
-.capIn{width:min(100%,420px);padding:16px 18px;border:0;border-radius:18px;font:600 16px 'Manrope',sans-serif;background:#fff;color:var(--ink);outline:none;resize:none;line-height:1.5;margin-top:6px}
-.capIn:focus{box-shadow:0 0 0 4px var(--lemon)}
-.capCount{font-size:12px;color:rgba(255,255,255,.7);margin-top:6px}
 .vbtn.load{opacity:.6}
 .novn{padding:14px;color:#8b90b8;font-size:13px;font-weight:600}
 .cap{padding:10px 14px 0;font-weight:700;font-size:14px}
@@ -333,14 +338,17 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
       </div>
     </section>
 
-    <section class="screen center" id="s-caption">
-      <div class="cardprev" id="capPrev"><canvas id="capCv" width="1080" height="1920"></canvas></div>
-      <h2>Cek hasil &amp; tulis caption</h2>
-      <p class="sub">Caption tampil di bawah fotomu dan preview ikut berubah. Boleh dikosongkan.</p>
-      <textarea id="capIn" class="capIn" rows="2" maxlength="120" placeholder="Tulis caption..."></textarea>
-      <p class="capCount" id="capCount">0 / 120</p>
-      <div class="bar"><button class="btn big" id="capNext" style="flex-basis:100%;max-width:300px">Lanjut</button></div>
-      <div class="bar" style="margin-top:4px"><button class="btn ghost sm" id="capRetake">Foto ulang</button><button class="btn ghost sm" id="capBack">Kembali</button><button class="btn ghost sm" id="capSkip">Tanpa caption</button></div>
+    <section class="screen" id="s-caption">
+      <div class="capTop">
+        <button class="cbtn" id="capBack" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h2>Cek hasil</h2>
+        <button class="cbtn" id="capRetake" aria-label="Foto ulang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Ulang</button>
+      </div>
+      <div class="capStage"><div class="cardprev" id="capPrev"><canvas id="capCv" width="1080" height="1920"></canvas></div></div>
+      <div class="capDock">
+        <div class="capField"><textarea id="capIn" rows="1" maxlength="120" enterkeyhint="send" placeholder="Tambah caption (opsional)"></textarea><span class="n" id="capCount">0/120</span></div>
+        <button class="btn" id="capNext">Kirim</button>
+      </div>
     </section>
 
     <section class="screen center" id="s-upload">
@@ -876,7 +884,7 @@ async function drawCapPrev(){
   capBusy=false;
 }
 function enterCaption(){
-  const inp=$('#capIn');inp.value=S.caption||'';$('#capCount').textContent=`${inp.value.length} / 120`;
+  const inp=$('#capIn');inp.value=S.caption||'';capGrow();
   drawCapPrev();
 }
 async function rebuildCard(){
@@ -884,10 +892,12 @@ async function rebuildCard(){
   await renderCard(cv,S.photo,cfg.tpl,S.name,S.caption);
   const b=await toBlob(cv,'image/jpeg',.9);if(b)S.cardBlob=b;
 }
-$('#capIn').addEventListener('input',e=>{$('#capCount').textContent=`${e.target.value.length} / 120`;clearTimeout(capT);capT=setTimeout(drawCapPrev,90)});
+function capGrow(){const t=$('#capIn');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,96)+'px';$('#capCount').textContent=`${t.value.length}/120`}
+$('#capIn').addEventListener('input',()=>{capGrow();clearTimeout(capT);capT=setTimeout(drawCapPrev,90)});
+$('#capIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#capNext').click()}});
+$('#capIn').addEventListener('focus',()=>setTimeout(()=>$('#capIn').scrollIntoView({block:'nearest'}),300));
 $('#capBack').onclick=()=>go('s-voice');
 $('#capRetake').onclick=()=>{S.photo=null;S.cardBlob=null;go('s-photo')};
-$('#capSkip').onclick=async()=>{S.caption='';$('#capSkip').disabled=true;await rebuildCard();$('#capSkip').disabled=false;go('s-upload')};
 $('#capNext').onclick=async()=>{const b=$('#capNext');b.disabled=true;S.caption=capText();await rebuildCard();b.disabled=false;go('s-upload')};
 
 /* ---------- iPhone audio: unlock + blob URL ---------- */
