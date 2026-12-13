@@ -284,6 +284,8 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
 #s-start .nameIn{font-size:16px;padding:13px 18px}
 #s-start .btn.big{font-size:17px;padding:15px 36px;min-height:52px}
 .fab{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border:0;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px rgba(6,10,90,.45)}
+#vfBorder{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#vfBorder[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -312,6 +314,7 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
     <section class="screen" id="s-photo">
       <div class="vf" id="vf">
         <video id="video" playsinline muted autoplay></video>
+        <img id="vfBorder" alt="" hidden>
         <div class="count" id="count" hidden></div>
         <div class="flash" id="flash"></div>
         <div class="camerr" id="camErr" hidden>
@@ -523,7 +526,7 @@ function doPost(e) {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const W=1080,H=1920;
-const DEFAULT_SCRIPT_URL='https://script.google.com/macros/s/AKfycbwLXnsmdY-ydYNMLfGnWxFl8c40JyxuhLIspJKAgl6po9zdqhHdjXFP0yp8TomQti-W/exec';   // opsional: isi URL Web App di sini agar langsung terpasang
+const DEFAULT_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzq9wq0iI4qhnUkpB9QfqHg9JNGwPqjvK-LJZcspFGtRsdo8YcHcYC8C-1pGkoI9Np8Lg/exec';   // opsional: isi URL Web App di sini agar langsung terpasang
 const DEFAULT_PIN='1234';      // PIN sementara sebelum Google Drive dihubungkan
 
 const FONTS={'Playfair Display':'serif','Fraunces':'serif','Poppins':'sans-serif','Pacifico':'cursive','Caveat':'cursive','Space Mono':'monospace'};
@@ -541,7 +544,7 @@ const DEFAULTS={
   logoImage:'',logoShow:true,logoSize:320,
   tpl:{layout:'polaroid',font:'Playfair Display',footer:'#Fotobooth',showDate:true,showName:true,
        titleSize:88,nameSize:104,textBg:true,textBgColor:'#ffffff',textBgOpacity:78,
-       bgMode:'gradient',bg1:'#ffe9f3',bg2:'#ffe14d',textColor:'#1b1f5e',accent:'#2b3cf0',radius:28,frameImage:''}
+       bgMode:'gradient',bg1:'#ffe9f3',bg2:'#ffe14d',textColor:'#1b1f5e',accent:'#2b3cf0',radius:28,frameImage:'',borderImage:''}
 };
 const ICO={
   switch:'<path d="M20 7h-9a5 5 0 0 0-5 5v1M4 17h9a5 5 0 0 0 5-5v-1"/><path d="m17 4 3 3-3 3M7 20l-3-3 3-3"/>',
@@ -562,7 +565,7 @@ function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.is
 let cfg=(()=>{try{return merge(clone(DEFAULTS),JSON.parse(localStorage.getItem('fb.cfg')||'{}'))}catch{return clone(DEFAULTS)}})();
 function saveLocal(){
   try{localStorage.setItem('fb.cfg',JSON.stringify(cfg))}
-  catch{try{const c=clone(cfg);c.tpl.frameImage='';c.logoImage='';localStorage.setItem('fb.cfg',JSON.stringify(c))}catch{}}
+  catch{try{const c=clone(cfg);c.tpl.frameImage='';c.tpl.borderImage='';c.logoImage='';localStorage.setItem('fb.cfg',JSON.stringify(c))}catch{}}
 }
 // URL tersimpan hanya berlaku selama DEFAULT_SCRIPT_URL tidak berubah, supaya deployment lama tidak nyangkut.
 function saveScript(u){
@@ -598,8 +601,8 @@ let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
 const blobToB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
-let frameCache={src:'',img:null};
-async function getFrame(src){if(!src)return null;if(frameCache.src===src)return frameCache.img;try{const i=await loadImg(src);frameCache={src,img:i};return i}catch{return null}}
+const imgCache=new Map();
+async function getFrame(src){if(!src)return null;if(imgCache.has(src))return imgCache.get(src);try{const i=await loadImg(src);imgCache.set(src,i);return i}catch{return null}}
 const toBlob=(cv,type,q)=>new Promise(r=>cv.toBlob(r,type,q));
 const fmtTime=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fb:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return 'x'+s}}
@@ -649,8 +652,9 @@ function fitWrapped(c,text,maxW,startSize,minSize,maxLines,weight,fam,maxHeight)
   }
   return {size,lines};
 }
-function drawCard(c,photo,t,frame,name,caption){
-  const L=LAYOUTS[t.layout]||LAYOUTS.polaroid,[x,y,w,h]=L.photo,full=t.layout==='full';
+function drawCard(c,photo,t,frame,name,caption,border){
+  let L=LAYOUTS[t.layout]||LAYOUTS.polaroid;const [x,y,w,h]=L.photo,full=t.layout==='full';
+  if(full&&border)L={...L,text:[1420,1740],foot:1800}; // naikkan tulisan agar tidak menimpa tepi bingkai
   if(t.bgMode==='gradient'){const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,t.bg1);g.addColorStop(1,t.bg2);c.fillStyle=g}else c.fillStyle=t.bg1;
   c.fillRect(0,0,W,H);
   if(frame)c.drawImage(frame,0,0,W,H);
@@ -661,6 +665,7 @@ function drawCard(c,photo,t,frame,name,caption){
   c.restore();
   if(!full){rr(c,px,py,pw,ph,t.radius);c.lineWidth=8;c.strokeStyle=t.accent;c.stroke()}
   else{const g=c.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.72)');c.fillStyle=g;c.fillRect(0,H*.55,W,H*.45)}
+  if(full&&border)c.drawImage(border,0,0,W,H); // di atas foto, di bawah tulisan
   const fam=`"${t.font}", ${FONTS[t.font]||'serif'}`;c.textAlign='center';c.textBaseline='middle';
   const nameSize=Math.max(30,Math.min(160,+t.nameSize||104)),capSize=Math.max(24,Math.min(140,+t.titleSize||88));
   const showTextBg=t.textBg!==false,bgOp=Math.max(0,Math.min(100,Number.isFinite(+t.textBgOpacity)?+t.textBgOpacity:78))/100,bgCol=t.textBgColor||'#ffffff';
@@ -723,9 +728,9 @@ let renderTok=0;
 async function renderCard(cv,photo,t,name,caption){
   const tok=++renderTok;cv.width=W;cv.height=H;
   try{await Promise.all([document.fonts.load(`700 60px "${t.font}"`),document.fonts.load(`400 40px "${t.font}"`)])}catch{}
-  const fr=await getFrame(t.frameImage);
+  const fr=await getFrame(t.frameImage),bd=await getFrame(t.borderImage);
   if(tok!==renderTok&&cv.dataset.live!=='1')return;
-  drawCard(cv.getContext('2d'),photo,t,fr,name,caption);
+  drawCard(cv.getContext('2d'),photo,t,fr,name,caption,bd);
 }
 
 /* ---------- wizard ---------- */
@@ -762,6 +767,7 @@ function setRatio(r){$('#vf').style.setProperty('--ratio',r.toFixed(4))}
 // Rasio viewfinder = rasio frame kamera yang sebenarnya (seperti aplikasi kamera HP), ikut berubah saat HP diputar.
 function syncRatio(){
   const full=cfg.tpl.layout==='full';$('#vf').classList.toggle('full',full);
+  const bd=$('#vfBorder'),src=full&&cfg.tpl.borderImage||'';bd.hidden=!src;if(src)bd.src=src;else bd.removeAttribute('src');
   if(full)setRatio(9/16);else if(video.videoWidth&&video.videoHeight)setRatio(video.videoWidth/video.videoHeight);
 }
 video.addEventListener('loadedmetadata',syncRatio);
@@ -1224,8 +1230,11 @@ function openAdmin(){
       </div>
       <label>Sudut foto membulat</label><input type="range" min="0" max="80" data-k="tpl.radius" style="width:100%">
       <label>Gambar latar / frame kustom (jadi background card, di belakang foto & tulisan — rasio 9:16, disarankan 1080 x 1920)</label>
-      <div class="row" style="margin-top:0"><label class="btn dark" for="a_frame" style="margin:0;display:inline-flex;align-items:center">Pilih gambar</label><button class="btn plain" id="a_frameDel">Hapus bingkai</button></div>
+      <div class="row" style="margin-top:0"><label class="btn dark" for="a_frame" style="margin:0;display:inline-flex;align-items:center">Pilih gambar</label><button class="btn plain" id="a_frameDel">Hapus latar</button></div>
       <input type="file" id="a_frame" accept="image/png,image/webp,image/jpeg" hidden>
+      <label>Bingkai PNG transparan (khusus Foto penuh, tampil di atas foto — 1080 x 1920)</label>
+      <div class="row" style="margin-top:0"><label class="btn dark" for="a_border" style="margin:0;display:inline-flex;align-items:center">Pilih bingkai PNG</label><button class="btn plain" id="a_borderDel">Hapus bingkai PNG</button></div>
+      <input type="file" id="a_border" accept="image/png,image/webp" hidden>
     </div>
 
     <div class="apane f" data-pane="gen" hidden>
@@ -1297,6 +1306,14 @@ function openAdmin(){
     catch{toast('Gambar tidak bisa dibaca')}e.target.value='';
   };
   $('#a_frameDel').onclick=()=>{draft.tpl.frameImage='';prevSoon()};
+  $('#a_border').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{const url=URL.createObjectURL(f),img=await loadImg(url);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);URL.revokeObjectURL(url);
+      if(x.getImageData(W/2,H/2,1,1).data[3]>250){toast('Bagian tengah PNG tidak transparan, foto akan tertutup');}
+      else{draft.tpl.borderImage=c.toDataURL('image/png');draft.tpl.layout='full';$('[data-k="tpl.layout"]',A).value='full';prevSoon()}}
+    catch{toast('Gambar tidak bisa dibaca')}e.target.value='';
+  };
+  $('#a_borderDel').onclick=()=>{draft.tpl.borderImage='';prevSoon()};
   $('#a_logo').onchange=async e=>{
     const f=e.target.files[0];if(!f)return;
     try{const url=URL.createObjectURL(f),img=await loadImg(url);const max=800,sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const cw=Math.max(1,Math.round(img.naturalWidth*sc)),ch=Math.max(1,Math.round(img.naturalHeight*sc));const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(img,0,0,cw,ch);URL.revokeObjectURL(url);draft.logoImage=c.toDataURL('image/png');updateLogoPreview();prevSoon()}
