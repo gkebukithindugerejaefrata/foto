@@ -65,6 +65,7 @@ main{position:relative;flex:1;min-height:0}
 .cardprev canvas{width:100%;height:100%;display:block}
 /* kotak viewfinder selalu mengikuti rasio asli frame kamera -> seluruh frame terlihat, tidak ada crop */
 .vf video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.vf.full video{object-fit:cover}
 .vf .count,.vf .flash,.vf .camerr{z-index:2}
 .count{position:absolute;inset:0;display:grid;place-items:center;font:800 170px 'Bricolage Grotesque',sans-serif;color:var(--lemon);text-shadow:0 6px 30px rgba(0,0,0,.5)}
 .count.pop{animation:pop 1s ease}
@@ -556,8 +557,19 @@ function saveLocal(){
   try{localStorage.setItem('fb.cfg',JSON.stringify(cfg))}
   catch{try{const c=clone(cfg);c.tpl.frameImage='';c.logoImage='';localStorage.setItem('fb.cfg',JSON.stringify(c))}catch{}}
 }
-let scriptUrl=localStorage.getItem('fb.script')||DEFAULT_SCRIPT_URL;
-(()=>{const m=location.hash.match(/s=([^&]+)/);if(m){scriptUrl=decodeURIComponent(m[1]);try{localStorage.setItem('fb.script',scriptUrl)}catch{}history.replaceState(null,'',location.pathname+location.search)}})();
+// URL tersimpan hanya berlaku selama DEFAULT_SCRIPT_URL tidak berubah, supaya deployment lama tidak nyangkut.
+function saveScript(u){
+  try{
+    if(u&&u!==DEFAULT_SCRIPT_URL){localStorage.setItem('fb.script',u);localStorage.setItem('fb.scriptBase',DEFAULT_SCRIPT_URL)}
+    else{localStorage.removeItem('fb.script');localStorage.removeItem('fb.scriptBase')}
+  }catch{}
+}
+let scriptUrl=DEFAULT_SCRIPT_URL;
+try{
+  const u=localStorage.getItem('fb.script');
+  if(u&&localStorage.getItem('fb.scriptBase')===DEFAULT_SCRIPT_URL)scriptUrl=u;else saveScript('');
+}catch{}
+(()=>{const m=location.hash.match(/s=([^&]+)/);if(m){scriptUrl=decodeURIComponent(m[1]);saveScript(scriptUrl);history.replaceState(null,'',location.pathname+location.search)}})();
 
 /* ---------- API Google Apps Script ---------- */
 async function readJson(r){const t=await r.text();try{return JSON.parse(t)}catch{throw new Error('Server tidak membalas dengan benar. Pastikan deployment diatur ke akses "Siapa saja" dan URL berakhiran /exec.')}}
@@ -653,7 +665,7 @@ function drawCard(c,photo,t,frame,name,caption){
     c.save();c.globalAlpha=1;c.fillStyle=showTextBg?hexA(bgCol,Math.max(bgOp,.92)):'#ffffff';c.fillRect(0,barTop,W,barH);
     c.textAlign='left';c.textBaseline='alphabetic';
     const capX=72,maxW=W-144;
-    const nSize0=Math.max(34,Math.min(60,Math.round(nameSize*0.46)));
+    const nSize0=Math.max(48,Math.min(76,Math.round(nameSize*0.6)));
     let nSize=nSize0;
     if(nm){
       c.font=`800 ${nSize}px Manrope, sans-serif`;
@@ -661,20 +673,20 @@ function drawCard(c,photo,t,frame,name,caption){
       let nmDraw=nm;
       while(nmDraw&&c.measureText(nmDraw).width>maxW){nmDraw=nmDraw.slice(0,-1).trimEnd()}
       if(nmDraw!==nm)nmDraw=nmDraw+'\u2026';
-      c.fillStyle='#111111';c.fillText(nmDraw,capX,barTop+96);
+      c.fillStyle='#111111';c.fillText(nmDraw,capX,barTop+88);
     }
     if(cap){
-      const capStartY=nm?barTop+138:barTop+110;
-      const footerTop=barTop+332;
+      const capStartY=nm?barTop+112:barTop+40;
+      const footerTop=barTop+356;
       const avail=Math.max(50,footerTop-capStartY);
-      const tSize0=Math.max(32,Math.min(56,Math.round(capSize*0.55)));
-      const fitted=fitWrapped(c,cap,maxW,tSize0,28,3,400,'Manrope, sans-serif',avail);
+      const tSize0=Math.max(56,Math.min(90,Math.round(capSize*0.8)));
+      const fitted=fitWrapped(c,cap,maxW,tSize0,40,4,600,'Manrope, sans-serif',avail);
       const lh=fitted.size*1.35;
-      c.font=`400 ${fitted.size}px Manrope, sans-serif`;c.fillStyle='#111111';
+      c.font=`600 ${fitted.size}px Manrope, sans-serif`;c.fillStyle='#111111';
       fitted.lines.forEach((ln,i)=>{c.fillText(ln,capX,capStartY+(i+0.85)*lh)});
     }
     const foot=[t.showDate?new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'',t.footer].filter(Boolean).join('   \u2022   ');
-    if(foot){c.font=`400 32px Manrope, sans-serif`;c.fillStyle='#8a8a8e';c.fillText(foot,capX,barTop+372);}
+    if(foot){c.font=`400 32px Manrope, sans-serif`;c.fillStyle='#8a8a8e';c.fillText(foot,capX,barTop+392);}
     c.restore();c.globalAlpha=1;return;
   }
   const lines=[];
@@ -741,11 +753,14 @@ const rect=()=>(LAYOUTS[cfg.tpl.layout]||LAYOUTS.polaroid).photo;
 const isPortrait=()=>innerHeight>=innerWidth;
 function setRatio(r){$('#vf').style.setProperty('--ratio',r.toFixed(4))}
 // Rasio viewfinder = rasio frame kamera yang sebenarnya (seperti aplikasi kamera HP), ikut berubah saat HP diputar.
-function syncRatio(){if(video.videoWidth&&video.videoHeight)setRatio(video.videoWidth/video.videoHeight)}
+function syncRatio(){
+  const full=cfg.tpl.layout==='full';$('#vf').classList.toggle('full',full);
+  if(full)setRatio(9/16);else if(video.videoWidth&&video.videoHeight)setRatio(video.videoWidth/video.videoHeight);
+}
 video.addEventListener('loadedmetadata',syncRatio);
 video.addEventListener('resize',syncRatio);
 function enterPhoto(){
-  setRatio(isPortrait()?3/4:4/3);
+  setRatio(isPortrait()?3/4:4/3);syncRatio();
   facing=cfg.facing||'user';showLive();startCam();
 }
 function showLive(){$('#vf').hidden=false;$('#liveBar').hidden=false;busy=false;$('#shutter').disabled=false}
@@ -781,22 +796,15 @@ async function startCam(){
 function camFail(m){$('#camErrMsg').textContent=m;$('#camErr').hidden=false}
 function stopCam(){camTok++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null}
 function stopPreview(){}
+// Layout 'full': isi seluruh kartu 9:16 (crop tengah), sama persis dengan preview kamera.
 function coverCanvas(src,sw,sh,mirror){
   const [, ,w,h]=rect();const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
-  const flip=()=>{if(mirror){x.translate(w,0);x.scale(-1,1)}};
-  // Latar: salinan mini dari foto yang sama lalu diperbesar = blur. Cara ini jalan di semua browser
-  // (ctx.filter tidak didukung Safari, hasilnya jadi salinan tajam yang kelihatan seperti crop).
-  const k=24,sc=Math.max(w/sw,h/sh),tw=Math.max(8,Math.round(w/k)),th=Math.max(8,Math.round(h/k));
-  const t=document.createElement('canvas');t.width=tw;t.height=th;
-  t.getContext('2d').drawImage(src,(tw-sw*sc/k)/2,(th-sh*sc/k)/2,sw*sc/k,sh*sc/k);
-  x.save();flip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(t,0,0,w,h);x.restore();
-  x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,0,w,h);
-  // Foto utuh (contain): seluruh frame kamera masuk, tidak terpotong.
-  const f=Math.min(w/sw,h/sh),rw=sw*f,rh=sh*f;
-  x.save();flip();x.drawImage(src,(w-rw)/2,(h-rh)/2,rw,rh);x.restore();return c;
+  if(mirror){x.translate(w,0);x.scale(-1,1)}
+  const f=Math.max(w/sw,h/sh),rw=sw*f,rh=sh*f;
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,(w-rw)/2,(h-rh)/2,rw,rh);return c;
 }
 // Foto utuh tanpa crop & tanpa latar blur: kanvas foto mengikuti rasio asli frame kamera,
-// lalu kartu menaruhnya di tengah area foto (lihat drawCard). Layout 'full' memang satu layar penuh, jadi tetap memakai latar blur.
+// lalu kartu menaruhnya di tengah area foto (lihat drawCard). Layout 'full' memakai coverCanvas.
 function fitCanvas(src,sw,sh,mirror){
   const [, ,w,h]=rect();const f=Math.min(w/sw,h/sh);
   const cw=Math.max(1,Math.round(sw*f)),ch=Math.max(1,Math.round(sh*f));
@@ -1167,7 +1175,7 @@ function openAdmin(){
       <label>Folder Google Drive (opsional)</label>
       <input type="text" id="a_folder" placeholder="Tempel link atau ID folder">
       <small id="a_finfo">Kosongkan untuk memakai folder yang dibuat otomatis oleh script.</small>
-      <div class="row"><button class="btn dark" id="a_test">Tes koneksi</button><button class="btn plain" id="a_link">Salin link kiosk</button></div>
+      <div class="row"><button class="btn dark" id="a_test">Tes koneksi</button><button class="btn plain" id="a_link">Salin link kiosk</button><button class="btn plain" id="a_reset">Reset data perangkat ini</button></div>
       <div class="note" id="a_out"></div>
       <small>Link kiosk membawa alamat Web App, jadi perangkat lain langsung terhubung tanpa input ulang. Template dan pengaturan lain tersimpan di folder Drive dan dipakai semua perangkat.</small>
       <details><summary>Cara menyiapkan Google Drive</summary>
@@ -1261,6 +1269,12 @@ function openAdmin(){
   $('#aClose').onclick=()=>A.classList.remove('on');
   $('#a_copycode').onclick=()=>copyText($('#gsCode').textContent);
   $('#a_link').onclick=()=>{const u=$('#a_url').value.trim();if(!u){toast('Isi URL Web App dulu');return}copyText(location.href.split('#')[0]+'#s='+encodeURIComponent(u))};
+  $('#a_reset').onclick=e=>{
+    const b=e.currentTarget;
+    if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Ketuk sekali lagi untuk reset';return}
+    try{['fb.cfg','fb.script','fb.scriptBase','fb.pin'].forEach(k=>localStorage.removeItem(k))}catch{}
+    location.reload();
+  };
   $('#a_test').onclick=async()=>{
     const u=$('#a_url').value.trim(),out=$('#a_out');if(!u){out.textContent='Isi URL Web App dulu.';return}
     out.textContent='Menguji koneksi...';
@@ -1396,7 +1410,7 @@ async function saveAdmin(){
   const btn=$('#a_save');btn.disabled=true;btn.textContent='Menyimpan...';
   const url=$('#a_url').value.trim();
   try{
-    scriptUrl=url;try{localStorage.setItem('fb.script',url)}catch{}
+    scriptUrl=url||DEFAULT_SCRIPT_URL;saveScript(url);
     if(draft.tpl){delete draft.tpl.title;delete draft.tpl.subtitle;}
     draft.voiceMax=Math.max(5,Math.min(120,+draft.voiceMax||30));
     cfg=merge(clone(DEFAULTS),draft);saveLocal();applyCfg();
