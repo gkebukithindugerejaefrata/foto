@@ -277,6 +277,13 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
 .afoot{padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d9dcff;display:flex;gap:10px;align-items:center}
 .afoot .btn{flex:1}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+#s-start{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+#s-start .hero{gap:12px}
+#s-start h1{font-size:clamp(26px,7.5vw,38px);line-height:1.1}
+#s-start .sub{font-size:14px}
+#s-start .nameIn{font-size:16px;padding:13px 18px}
+#s-start .btn.big{font-size:17px;padding:15px 36px;min-height:52px}
+.fab{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border:0;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px rgba(6,10,90,.45)}
 </style>
 </head>
 <body>
@@ -298,8 +305,8 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
         <p class="sub" id="startText"></p>
         <input class="nameIn" id="nameIn" type="text" maxlength="24" autocomplete="off" enterkeyhint="go">
         <button class="btn big" id="btnStart"></button>
-        <button class="btn link" id="btnGal">Lihat galeri</button>
       </div>
+      <button class="fab" id="btnGal" aria-label="Lihat galeri" title="Lihat galeri" data-ico="img"></button>
     </section>
 
     <section class="screen" id="s-photo">
@@ -584,7 +591,7 @@ async function postAt(url,body){
   const j=await readJson(r);if(!j.ok)throw new Error(j.error||'Gagal');return j;
 }
 const api=(a,p)=>apiAt(scriptUrl,a,p), post=b=>postAt(scriptUrl,b);
-const netMsg=e=>{if(e&&(e.name==='TypeError'||e.name==='AbortError'||e.name==='TimeoutError'))return(location.protocol==='file:'?'Halaman dibuka dari file, bukan dari alamat web. ':'')+'Koneksi bermasalah atau terlalu lama. Periksa internet lalu coba lagi.';return(e&&e.message)||'Terjadi kesalahan'};
+const netMsg=e=>{if(e&&(e.name==='TypeError'||e.name==='AbortError'||e.name==='TimeoutError'))return(location.protocol==='file:'?'Halaman dibuka dari file, bukan dari alamat web. ':'')+'Koneksi bermasalah atau terlalu lama. Periksa internet lalu coba lagi.';if(e&&/Aksi tidak dikenal/.test(e.message))return 'Apps Script masih versi lama. Deploy ulang dengan kode terbaru.';return(e&&e.message)||'Terjadi kesalahan'};
 
 /* ---------- util ---------- */
 let toastT;
@@ -1037,7 +1044,7 @@ async function toggleLike(sid,btn){
 }
 async function deleteMine(sid,btn){
   if(!isMine(sid))return;
-  if(!confirm('Hapus foto ini dari galeri? Foto dan voice note-nya akan dihapus permanen.'))return;
+  if(btn&&!btn.dataset.ok){btn.dataset.ok='1';btn.style.cssText='background:#ff3040;color:#fff';toast('Ketuk sekali lagi untuk menghapus permanen');setTimeout(()=>{delete btn.dataset.ok;btn.style.cssText=''},3000);return}
   const card=btn?btn.closest('.gcard'):null;
   if(btn)btn.disabled=true;
   try{
