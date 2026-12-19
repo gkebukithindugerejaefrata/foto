@@ -207,6 +207,13 @@ body.adv header{display:none}
 .advQr p{margin-top:12px;font:800 clamp(15px,1.5vw,22px)/1.3 'Manrope',sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
 .advQr p:empty{display:none}
 @media (max-width:900px){.advQr{left:14px;width:min(var(--qrSize,240px),34vw);padding:12px 12px 10px;border-radius:18px}.advQr p{font-size:14px;margin-top:8px}}
+/* Smartphone (portrait sempit atau landscape pendek): QR kecil di pojok kiri bawah,
+   tidak lagi di tengah kiri mengikuti ukuran layar lebar. */
+@media (max-width:700px),(max-height:500px){
+  .advQr{left:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));transform:none;width:min(108px,28vw);padding:9px 9px 8px;border-radius:16px;box-shadow:0 14px 34px rgba(3,6,50,.5)}
+  .advQr img{border-radius:7px}
+  .advQr p{margin-top:6px;font-size:11px;line-height:1.25}
+}
 .advUI{position:absolute;z-index:80;transition:opacity .35s ease,visibility 0s}
 .advTop{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 24px 34px;background:linear-gradient(rgba(7,9,40,.55),transparent);pointer-events:none}
 .advTop h2{font-size:clamp(26px,3.4vw,50px);line-height:1.05;text-shadow:0 3px 18px rgba(3,6,50,.55)}
@@ -362,7 +369,7 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
         <button class="btn big" id="btnStart"></button>
       </div>
       <button class="fab2" id="btnAdvStart">Advance Gallery</button>
-      <span class="verTag">v6 &bull; Advance Gallery dari tengah</span>
+      <span class="verTag">v7 &bull; QR smartphone di kiri bawah</span>
       <button class="fab" id="btnGal" aria-label="Lihat galeri" title="Lihat galeri" data-ico="img"></button>
     </section>
 
@@ -1626,7 +1633,7 @@ function openAdmin(){
   draft=clone(cfg);const A=$('#admin');
   const fontOpts=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('');
   A.innerHTML=`
-  <div class="ahead"><h3>Pengaturan admin <small style="font:600 12px Manrope,sans-serif;color:#8b90b8">v6</small></h3><button class="round" id="aClose" style="background:#eef0ff;color:#0d1030;width:42px;height:42px" aria-label="Tutup">${ico('close')}</button></div>
+  <div class="ahead"><h3>Pengaturan admin <small style="font:600 12px Manrope,sans-serif;color:#8b90b8">v7</small></h3><button class="round" id="aClose" style="background:#eef0ff;color:#0d1030;width:42px;height:42px" aria-label="Tutup">${ico('close')}</button></div>
   <div class="tabs"><button class="tab on" data-t="drive">Google Drive</button><button class="tab" data-t="tpl">Template kartu</button><button class="tab" data-t="gen">Umum</button><button class="tab" data-t="mod">Kurasi</button></div>
   <div class="abody">
     <div class="apane f" data-pane="drive">
@@ -1694,13 +1701,13 @@ function openAdmin(){
       <label class="chk"><input type="checkbox" data-k="logoShow"> Tampilkan logo di layar awal</label>
       <label>Lebar logo di layar awal (px)</label><input type="number" min="160" max="420" data-k="logoSize">
       <small>PNG transparan disarankan. Logo diperkecil otomatis ke maks 800px agar tetap tajam saat ditampilkan besar.</small>
-      <label>QR Advance Gallery (tampil di kiri layar lebar)</label>
+      <label>QR Advance Gallery (kiri layar lebar, pojok kiri bawah di smartphone)</label>
       <div class="qrprev"><img id="a_qrPrev" alt="" hidden><div><div class="qtxt" id="a_qrPrevText"></div><div class="qempty" id="a_qrPrevEmpty">Belum ada gambar QR. Pilih gambar QR (misalnya QR link fotobooth) agar tamu bisa scan dari layar lebar.</div></div></div>
       <div class="row"><label class="btn dark" for="a_qr" style="margin:0;display:inline-flex;align-items:center">Pilih gambar QR</label><button class="btn plain" id="a_qrDel">Hapus QR</button></div>
       <input type="file" id="a_qr" accept="image/png,image/webp,image/jpeg" hidden>
       <label>Tulisan di bawah QR</label><input type="text" data-k="advQrText" maxlength="80" placeholder="Scan untuk ikut foto">
       <div class="cols"><div><label>Ukuran QR di layar lebar (px)</label><input type="number" min="140" max="360" step="10" data-k="advQrSize"></div><div><label class="chk" style="margin-top:38px"><input type="checkbox" data-k="advQrShow"> Tampilkan QR</label></div></div>
-      <small>Gambar QR diperkecil otomatis ke maks 800px dan disimpan bersama pengaturan di Google Drive, jadi berlaku di semua perangkat. Tumpukan foto otomatis bergeser ke kanan agar tidak tertutup QR.</small>
+      <small>Gambar QR diperkecil otomatis ke maks 800px dan disimpan bersama pengaturan di Google Drive, jadi berlaku di semua perangkat. Di layar lebar tumpukan foto otomatis bergeser ke kanan agar tidak tertutup QR. Di smartphone QR tampil kecil di pojok kiri bawah.</small>
       <label>Judul layar awal</label><input type="text" data-k="startTitle" maxlength="60">
       <label>Teks layar awal</label><input type="text" data-k="startText" maxlength="140">
       <label>Teks tombol mulai</label><input type="text" data-k="startButton" maxlength="20">
