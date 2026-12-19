@@ -82,6 +82,9 @@ main{position:relative;flex:1;min-height:0}
 .shutter{appearance:none;border:0;width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.35);cursor:pointer;transition:transform .12s}
 .shutter:active{transform:scale(.92)}
 .shutter:disabled{opacity:.5}
+.libBtn{height:52px;padding:0 17px;border-radius:999px;background:var(--soft);color:#fff;display:inline-flex;align-items:center;gap:8px;font:700 14px 'Manrope',sans-serif;cursor:pointer;transition:transform .12s}
+.libBtn:active{transform:scale(.96)}
+.libBtn svg{width:21px;height:21px;display:block}
 
 /* voice */
 #s-caption{overflow:hidden;gap:10px;padding-top:2px}
@@ -369,7 +372,7 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
         <button class="btn big" id="btnStart"></button>
       </div>
       <button class="fab2" id="btnAdvStart">Advance Gallery</button>
-      <span class="verTag">v7 &bull; QR smartphone di kiri bawah</span>
+      <span class="verTag">v8 &bull; Unggah dari library</span>
       <button class="fab" id="btnGal" aria-label="Lihat galeri" title="Lihat galeri" data-ico="img"></button>
     </section>
 
@@ -381,16 +384,16 @@ details ol{padding-left:20px;line-height:1.6;font-size:14px}
         <div class="flash" id="flash"></div>
         <div class="camerr" id="camErr" hidden>
           <p id="camErrMsg">Kamera tidak bisa dibuka.</p>
-          <label class="btn" for="fileIn">Ambil dari perangkat</label>
+          <label class="btn" for="fileIn">Unggah dari library</label>
           <button class="btn ghost sm" id="camRetry">Coba lagi</button>
         </div>
       </div>
       <div class="bar" id="liveBar">
         <button class="round" id="btnSwitch" aria-label="Ganti kamera" data-ico="switch"></button>
         <button class="shutter" id="shutter" aria-label="Ambil foto"></button>
-        <label class="round" for="fileIn" aria-label="Pilih dari perangkat" data-ico="img"></label>
+        <label class="libBtn" for="fileIn" aria-label="Unggah foto dari library" title="Unggah foto dari library"><span data-ico="img"></span>Library</label>
       </div>
-      <input type="file" id="fileIn" accept="image/*" capture="user" hidden>
+      <input type="file" id="fileIn" accept="image/*" aria-label="Unggah foto dari library" hidden>
     </section>
 
     <section class="screen center" id="s-voice">
@@ -1014,11 +1017,31 @@ $('#shutter').onclick=async()=>{
 };
 $('#btnSwitch').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
 $('#camRetry').onclick=startCam;
+// Unggah dari library/galeri: foto pilihan masuk ke template yang sama seperti hasil kamera.
 $('#fileIn').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  try{const url=URL.createObjectURL(f);const img=await loadImg(url);S.photo=makePhoto(img,img.naturalWidth,img.naturalHeight,false);URL.revokeObjectURL(url);stopCam();await finishPhoto()}
-  catch{toast('Foto tidak bisa dibaca')}
-  e.target.value='';
+  const f=e.target.files[0];
+  if(!f)return;
+  if(busy){e.target.value='';return}
+  if(f.type&&!f.type.startsWith('image/')&&!/\.(heic|heif)$/i.test(f.name)){
+    toast('Pilih file foto dari library ya');e.target.value='';return;
+  }
+  busy=true;$('#shutter').disabled=true;
+  let src=null,url='';
+  try{
+    // imageOrientation:'from-image' membuat foto library yang tersimpan miring
+    // (EXIF) tampil tegak. Bila tidak didukung, pakai elemen img biasa.
+    if(window.createImageBitmap){try{src=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{}}
+    if(!src){url=URL.createObjectURL(f);src=await loadImg(url)}
+    const sw=src.width||src.naturalWidth,sh=src.height||src.naturalHeight;
+    if(!sw||!sh)throw new Error('ukuran foto kosong');
+    S.photo=makePhoto(src,sw,sh,false);
+    if(src.close)src.close();
+    stopCam();await finishPhoto();
+  }catch{toast('Foto dari library tidak bisa dibaca. Coba foto lain ya.')}
+  finally{
+    if(url)URL.revokeObjectURL(url);
+    e.target.value='';busy=false;$('#shutter').disabled=false;
+  }
 };
 /* ---------- voice note ---------- */
 let rec=null,recStream=null,chunks=[],recT=null,recStart=0,vst='idle',prevAudio=null,voiceUrl='';
@@ -1633,7 +1656,7 @@ function openAdmin(){
   draft=clone(cfg);const A=$('#admin');
   const fontOpts=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('');
   A.innerHTML=`
-  <div class="ahead"><h3>Pengaturan admin <small style="font:600 12px Manrope,sans-serif;color:#8b90b8">v7</small></h3><button class="round" id="aClose" style="background:#eef0ff;color:#0d1030;width:42px;height:42px" aria-label="Tutup">${ico('close')}</button></div>
+  <div class="ahead"><h3>Pengaturan admin <small style="font:600 12px Manrope,sans-serif;color:#8b90b8">v8</small></h3><button class="round" id="aClose" style="background:#eef0ff;color:#0d1030;width:42px;height:42px" aria-label="Tutup">${ico('close')}</button></div>
   <div class="tabs"><button class="tab on" data-t="drive">Google Drive</button><button class="tab" data-t="tpl">Template kartu</button><button class="tab" data-t="gen">Umum</button><button class="tab" data-t="mod">Kurasi</button></div>
   <div class="abody">
     <div class="apane f" data-pane="drive">
